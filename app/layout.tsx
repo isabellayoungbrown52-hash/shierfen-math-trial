@@ -11,20 +11,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: base,
-    title: "十二分｜高中数学 12 分钟试讲库",
-    description: "按人教A版五册教材整理的高中数学无生试讲参考库，支持课题检索、卡壳速查、12分钟提纲、练习计时与来源追溯。",
-    keywords: ["高中数学", "教师编", "试讲", "人教A版", "12分钟试讲", "教师招聘"],
+    title: "十二分｜高中数学教师编试讲库",
+    description: "按人教A版五册教材整理的高中数学教师编试讲参考库，提供完整讲稿、教学目标、课堂互动、板书、例题与练习计时。",
+    keywords: ["高中数学", "教师编", "试讲", "人教A版", "教师招聘", "试讲稿"],
     openGraph: {
-      title: "十二分｜高中数学 12 分钟试讲库",
-      description: "五册教材，逐节检索；卡壳时三步找回讲课思路。",
+      title: "十二分｜高中数学教师编试讲库",
+      description: "五册教材逐节检索，完整讲稿覆盖目标、互动、板书、例题与课堂收束。",
       type: "website",
       locale: "zh_CN",
-      images: [{ url: socialImage, width: 1536, height: 1024, alt: "十二分高中数学12分钟试讲库" }],
+      images: [{ url: socialImage, width: 1536, height: 1024, alt: "十二分高中数学教师编试讲库" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "十二分｜高中数学 12 分钟试讲库",
-      description: "五册教材，逐节速查，卡壳救场。",
+      title: "十二分｜高中数学教师编试讲库",
+      description: "五册教材逐节速查，完整讲稿随时参考。",
       images: [socialImage],
     },
   };

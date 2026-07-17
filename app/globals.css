@@ -163,6 +163,7 @@ a { color: inherit; text-decoration: none; }
 .hero-card li small { color: #9eb6ba; font-size: 12px; }
 .hero-card li time { color: #b9d693; font-family: Georgia, serif; font-weight: 700; }
 .hero-card > button { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 9px; background: var(--lime); color: #193a37; font-weight: 800; cursor: pointer; }
+.hero-card .hero-encouragement { margin: 16px 2px 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.13); color: #d7e6dd; font-size: 12px; line-height: 1.7; }
 
 .library, .reader, .method { padding: 92px clamp(24px, 7vw, 108px); }
 .library { background: #f0eee7; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -255,9 +256,22 @@ a { color: inherit; text-decoration: none; }
 .timeline time { color: var(--teal); font-family: Georgia, serif; font-weight: 700; }
 .timeline h3 { margin: 0 0 4px; font-family: STSong, SimSun, serif; font-size: 19px; }
 .timeline p { margin: 0; color: var(--muted); font-size: 14px; }
-.script-copy { max-width: 760px; margin: auto; font-family: STSong, SimSun, serif; font-size: 18px; line-height: 2; }
-.script-copy h3 { margin: 34px 0 8px; color: var(--teal); font-family: "Noto Sans SC", sans-serif; font-size: 15px; letter-spacing: .08em; }
-.script-note { margin-bottom: 26px; padding: 14px 16px; border-left: 3px solid #a9c370; background: #f2f5e6; color: #59634c; font-family: "Noto Sans SC", sans-serif; font-size: 12px; line-height: 1.6; }
+.script-copy { max-width: 920px; margin: auto; font-family: STSong, SimSun, serif; font-size: 18px; line-height: 2; }
+.script-copy h3 { margin: 0 0 12px; color: var(--teal); font-family: "Noto Sans SC", sans-serif; font-size: 16px; letter-spacing: .08em; }
+.script-note { margin-bottom: 24px; padding: 16px 18px; border-left: 3px solid #a9c370; background: #f2f5e6; color: #59634c; font-family: "Noto Sans SC", sans-serif; font-size: 13px; line-height: 1.75; }
+.script-note b { display: block; margin-bottom: 3px; color: #40503a; }
+.interview-brief { margin-bottom: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-family: "Noto Sans SC", sans-serif; }
+.interview-brief > div { padding: 18px; border: 1px solid #dce0d7; border-radius: 10px; background: #fff; }
+.interview-brief > div:first-child { grid-column: 1 / -1; }
+.interview-brief span { display: block; margin-bottom: 8px; color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.interview-brief ul { margin: 0; padding-left: 20px; }
+.interview-brief li, .interview-brief p { margin: 6px 0; color: #4d5c57; font-size: 13px; line-height: 1.75; }
+.script-block { margin: 0 0 18px; padding: 28px 30px; border: 1px solid #dfe2da; border-radius: 12px; background: #fff; box-shadow: 0 7px 24px rgba(34, 56, 49, .035); }
+.script-block p { margin: 0 0 15px; color: #293b36; text-align: justify; }
+.script-block p:last-child { margin-bottom: 0; }
+.script-encouragement { margin-top: 32px; padding: 24px 28px; border: 1px solid #d4dfbd; border-radius: 12px; background: linear-gradient(135deg, #f3f6e7, #edf5ef); font-family: "Noto Sans SC", sans-serif; }
+.script-encouragement b { color: var(--teal-dark); }
+.script-encouragement p { margin: 7px 0 0; color: #506157; font-size: 14px; line-height: 1.8; }
 .source-list { max-width: 860px; margin: auto; }
 .audit-banner { padding: 19px 22px; display: flex; justify-content: space-between; gap: 20px; border-radius: 10px; background: var(--teal-pale); color: var(--teal-dark); }
 .audit-banner span { font-size: 12px; }
@@ -296,11 +310,13 @@ footer > a { font-size: 12px; color: #d7e69d; }
 .practice-prompt { min-height: 165px; margin: 30px 0 20px; padding: 20px; border: 1px solid #dbe0d8; border-radius: 10px; background: white; }
 .practice-prompt small { color: #84908b; }
 .practice-prompt p { margin: 14px 0 0; }
+.practice-prompt .practice-encouragement { color: var(--teal-dark); font-family: STKaiti, KaiTi, serif; font-size: 18px; }
 .practice-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .practice-controls button { padding: 12px; }
 .secondary { border: 1px solid #bfc9c2; border-radius: 9px; background: white; color: var(--teal); font-weight: 750; cursor: pointer; }
 .secondary:disabled { color: #9ca6a2; cursor: default; }
 .finish { width: 100%; margin-top: 12px; border: 0; background: transparent; color: #6e7b76; font-size: 12px; cursor: pointer; }
+.modal-encouragement { margin: 12px 0 0; color: #7b887f; font-family: STKaiti, KaiTi, serif; font-size: 15px; text-align: center; }
 
 @media (max-width: 1050px) {
   .hero { grid-template-columns: 1fr; }
@@ -335,6 +351,10 @@ footer > a { font-size: 12px; color: #d7e69d; }
   .case-switch { grid-template-columns: 1fr; }
   .reader-tabs { padding: 0 4px; }
   .reader-content { padding: 18px; }
+  .interview-brief { grid-template-columns: 1fr; }
+  .interview-brief > div:first-child { grid-column: auto; }
+  .script-copy { font-size: 16px; }
+  .script-block { padding: 22px 18px; }
   .rescue-grid { grid-template-columns: 1fr; }
   .rescue-opening, .pitfall { grid-column: auto; }
   .pitfall { display: block; }

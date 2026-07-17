@@ -19,7 +19,7 @@ test("server-renders the 十二分 product page", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>十二分｜高中数学 12 分钟试讲库<\/title>/);
+  assert.match(html, /<title>十二分｜高中数学教师编试讲库<\/title>/);
   assert.match(html, /高中数学试讲库/);
   assert.match(html, /卡壳时/);
   assert.match(html, /73/);

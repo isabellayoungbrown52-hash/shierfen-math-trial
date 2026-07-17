@@ -98,32 +98,128 @@ function sourceIdsFor(section: Section) {
 function createCase(section: Section, kind: CaseKind) {
   const isInquiry = kind === "inquiry";
   const title = isInquiry ? "问题探究型" : "教材逻辑型";
+  const topic = `${section.chapter}${section.title}${section.focus}`;
+  const literacy = /概率|统计|随机|回归|抽样|数据/.test(topic)
+    ? "数据分析、数学建模与理性判断"
+    : /空间|立体|向量|直线|圆|椭圆|双曲线|抛物线/.test(topic)
+      ? "直观想象、逻辑推理与数学运算"
+      : /函数|导数|数列|不等式|方程/.test(topic)
+        ? "数学抽象、逻辑推理与数学运算"
+        : "数学抽象、逻辑推理与规范表达";
+  const representation = /空间|立体|向量|直线|圆|椭圆|双曲线|抛物线|图象/.test(topic)
+    ? "图形语言、文字语言与符号语言"
+    : /概率|统计|随机|回归|抽样|数据/.test(topic)
+      ? "情境语言、数据表示与符号语言"
+      : "文字语言、符号语言与必要的图象表示";
   const opening = isInquiry
-    ? `先呈现“${section.hook}”，暂不公布结论，请学生说出最想确认的问题。`
-    : `从“${section.hook}”切入，把生活或旧知中的直观感受转化为本节研究对象。`;
+    ? `请看老师呈现的材料：${section.hook} 先不急着下结论，请大家独立观察十秒钟，说一说你发现了什么、最想验证什么。`
+    : `请看大屏幕上的问题：${section.hook} 这个情境与我们学过的哪些知识有关？其中又出现了什么新的研究对象？`;
   const questions = isInquiry
     ? [
-        `如果改变情境中的一个条件，结论还成立吗？`,
         section.coreQuestion,
-        `怎样用图形、符号或运算给出可检验的理由？`,
+        `你得到的是一个猜想，还是已经有了对所有情况都成立的理由？`,
+        `怎样借助${representation}把理由说完整？`,
+        `如果改变其中一个关键条件，原结论还成立吗？`,
       ]
     : [
         `这个情境中需要研究的数学对象是什么？`,
         section.coreQuestion,
         `结论成立需要哪些条件，怎样用规范语言表达？`,
+        `这一步为什么可以这样做，它体现了哪一种数学方法？`,
       ];
+
+  const transitions = isInquiry
+    ? [
+        "先保留这个猜想。一个例子可以帮助我们发现规律，却还不能代替一般性的说明。",
+        `大家已经从不同角度看到了同一个结构，下面把它统一到${representation}中。`,
+        "结论已经得到，但会用还不够，我们再通过变式检验它的适用边界。",
+      ]
+    : [
+        "有了直观认识，还需要用数学语言把研究对象和条件说准确。",
+        "定义回答了‘是什么’，接下来从条件出发研究它‘有什么性质’。",
+        "方法已经形成，下面通过一道典型例题把判断依据、书写步骤和检验过程连起来。",
+      ];
+  const objectives = [
+    `知识与技能：理解“${section.focus}”，能够辨认适用条件，并用规范的数学语言完成表示、推理或运算。`,
+    `过程与方法：经历“情境观察—提出问题—形成猜想—说明理由—迁移应用”的过程，学会在${representation}之间转换。`,
+    `核心素养：发展${literacy}，形成先审条件、再选方法、最后检验结论的学习习惯。`,
+  ];
+  const keyPoint = `把“${section.focus}”讲清楚，并能在典型问题中准确识别和运用。`;
+  const difficulty = `围绕“${section.coreQuestion}”完成由直观认识到严谨表达的跨越，避免只记结论、不讲依据。`;
+
+  const scriptBlocks = [
+    {
+      title: "一、问候与情境导入",
+      paragraphs: [
+        `上课！同学们好，请坐。今天的数学课，我们先从一个熟悉而又值得推敲的问题开始。${opening}`,
+        `我看到前排这位同学已经有了想法，请你来说。好，你注意到了情境中的数量或位置关系；另一位同学补充得也很好，他发现旧知识只能解决其中一部分。正是这个“还说不清楚的地方”，构成了今天的学习任务。请大家把目光聚焦到课题——《${section.title}》。教师板书课题。`,
+      ],
+    },
+    {
+      title: isInquiry ? "二、自主尝试与交流猜想" : "二、回顾旧知与提出问题",
+      paragraphs: [
+        isInquiry
+          ? `请大家先独立思考，再与同桌交流：${questions[0]} 可以画图、举例、列表，也可以从已有定义或性质出发。交流时不仅要说“我认为是什么”，还要说“我的依据是什么”。教师巡视，选择一种直观方案和一种符号方案进行展示。`
+          : `先回忆与本节最相关的旧知识。请一位同学说说，我们过去遇到类似对象时通常从哪些方面研究。很好，可以从对象、条件、表示和关系四个角度展开。现在回到情境：${questions[0]} 教师根据回答圈出关键信息，去掉与数学关系无关的描述。`,
+        isInquiry
+          ? `第一位同学借助特殊例子得到了一个猜想，思路很敏锐；第二位同学尝试用符号说明，方向更接近一般结论。${transitions[0]} 请大家继续追问：${questions[1]}`
+          : `由大家的回答可以看出，新知识并不是凭空出现的，而是原有知识在新问题中的自然延伸。${transitions[0]} 因此，本节要集中解决的核心问题是：${section.coreQuestion}`,
+      ],
+    },
+    {
+      title: "三、建构新知与突破难点",
+      paragraphs: [
+        `请大家观察、比较刚才的几种表示。我们要研究的核心是“${section.focus}”。先说研究对象，再说成立条件，最后给出结论。教师边追问边板书关键词，并请学生尝试把口头描述改写成规范表达。${transitions[1]}`,
+        `这里给大家半分钟整理。谁愿意完整表述？这位同学已经说出了主要关系，但还缺少条件；请旁边同学补充。现在表述完整了。数学结论的严谨性往往就体现在这些容易被忽略的条件中。请全班一起检查：对象是否明确、符号是否统一、推理方向是否正确。`,
+        `为了真正理解，而不是机械记忆，我们再回答一个“为什么”：${questions[2]} 请大家从${representation}中的两个角度相互印证。经过比较，我们得到的不仅是结论，也得到了一条可以迁移的方法路径：先观察结构，再选择表示，随后完成推理，最后回到条件检验。`,
+      ],
+    },
+    {
+      title: "四、典型例题与规范示范",
+      paragraphs: [
+        `下面看一道能够集中体现本节方法的例题。${section.example} 请先不要急着计算，默读题目并圈出决定方法的条件。哪位同学说一说第一步做什么？很好，先识别研究对象和已知条件，再确定应调用的定义、性质或关系。`,
+        `教师板演时按“审题—选法—推理或运算—检验”四步展开。每写一步都说明依据，不省略关键条件；涉及图形时同步标注，涉及符号时说明其含义。请大家观察：真正决定解题方向的不是运算量，而是对题目结构的识别。`,
+        `结果得到后不立即结束。我们把结论代回原条件，检查范围、符号、端点或实际意义是否满足。请一位同学复述完整思路，另一位同学评价其中哪一步最能体现本节核心方法。这样的互评能帮助我们把“会做一道题”提升为“掌握一类题”。`,
+      ],
+    },
+    {
+      title: "五、变式练习与课堂评价",
+      paragraphs: [
+        `现在把例题中的一个关键条件稍作改变，其余条件保持不变。请大家先判断：原方法能否直接使用？若不能，应该调整哪一步？给大家一分钟独立完成，完成后与同桌核对依据，不只核对答案。`,
+        `我看到多数同学能够沿用主方法，也有同学在条件变化处出现了分歧。请这位同学展示。你的思路主线是对的，问题出在条件检查不够完整；能够发现并修正，说明你已经在真正理解。另一种解法也很有价值，它从不同表示出发，最后回到了同一个核心关系。`,
+        `${transitions[2]} 通过原题与变式的对照可以发现：方法不是固定步骤的堆叠，适用条件才是连接知识与问题的桥梁。`,
+      ],
+    },
+    {
+      title: "六、易错辨析与板书回扣",
+      paragraphs: [
+        `请判断下面这种说法是否严谨：${section.pitfall} 不急着回答“对”或“错”，请指出错误发生在对象、条件、推理还是表达。教师根据学生回答，用不同颜色在板书上标出易错位置。`,
+        `纠错时我们采用三步：先找到缺失或误用的条件，再说明为什么会导致错误，最后给出规范改写。这样处理易错点，评委能够看到课堂不仅完成了知识传递，还落实了思维诊断和即时评价。`,
+      ],
+    },
+    {
+      title: "七、课堂小结与分层作业",
+      paragraphs: [
+        `同学们，请暂时合上课本，沿着板书回顾今天的学习。谁能从“学了什么、怎样得到、如何应用、哪里易错”四个方面作总结？这位同学概括得很有条理。今天我们围绕“${section.focus}”，经历了从情境到数学问题、从直观到严谨表达、再到例题和变式应用的完整过程。`,
+        `课后作业分两层：基础任务是整理今天的定义、性质或方法，并独立完成一道同结构题；提升任务是改变例题中的一个条件，判断原结论是否保持，并写出理由。希望大家带着问题继续思考。今天的课就到这里，同学们再见。`,
+      ],
+    },
+  ];
 
   return {
     id: `${section.id}-${kind}`,
     kind,
     title,
-    subtitle: isInquiry ? "用追问推动生成，互动感更强" : "紧贴教材脉络，表达稳妥清晰",
+    subtitle: isInquiry ? "任务驱动、追问辨析，突出学生生成" : "紧贴教材逻辑，结构完整、表达稳妥",
     tag: isInquiry ? "探究型" : "标准型",
     opening,
     questions,
-    transitions: isInquiry
-      ? ["先保留这个猜想，我们换一种表示继续检验。", "现象已经出现，接下来把它变成可以推广的数学结论。"]
-      : ["有了直观认识，还需要用数学语言把它说准确。", "定义解决了‘是什么’，下面用一个例子回答‘怎么用’。"],
+    transitions,
+    objectives,
+    keyPoint,
+    difficulty,
+    literacy,
+    scriptBlocks,
     closing: `今天我们围绕“${section.focus}”完成了从情境到表示、从猜想到论证、再到应用的过程。`,
     timeline: [
       { time: "0:00–1:00", label: "情境导入", content: opening },
@@ -209,7 +305,7 @@ export default function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="#top" aria-label="十二分试讲库首页">
-          <span className="brand-mark">12′</span>
+          <span className="brand-mark">讲</span>
           <span><strong>十二分</strong><small>高中数学试讲库</small></span>
         </a>
         <nav aria-label="主导航">
@@ -217,14 +313,14 @@ export default function Home() {
           <a href="#case-reader">试讲稿</a>
           <a href="#sources">来源说明</a>
         </nav>
-        <button className="header-practice" onClick={startPractice}>开始 12 分钟</button>
+        <button className="header-practice" onClick={startPractice}>开始练习</button>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">人教 A 版 · 无生试讲 · 随时救场</p>
           <h1>卡壳时，<br /><em>三步找回讲课思路。</em></h1>
-          <p className="hero-lead">按教材原目录收录五册内容。每节提供两条差异化的 12 分钟讲法，先看一屏提纲，再按需要展开完整节奏。</p>
+          <p className="hero-lead">按教材原目录收录五册内容。每节提供两份完整参考稿，覆盖教学目标、重难点、课堂互动、板书、例题、变式和收束，既能快速救场，也能逐段精练。</p>
           <label className="hero-search">
             <span aria-hidden="true">⌕</span>
             <input
@@ -243,14 +339,15 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-card" aria-label="示例试讲节奏">
-          <div className="hero-card-top"><span>今日建议</span><strong>12:00</strong></div>
-          <p>把整节课压缩成一条清晰主线</p>
+          <div className="hero-card-top"><span>今日建议</span><strong>稳住</strong></div>
+          <p>一节好试讲，先有清晰主线，再有真实课堂</p>
           <ol>
             <li><span>01</span><div><b>不要急着下定义</b><small>先让问题自然出现</small></div><time>1′</time></li>
             <li><span>02</span><div><b>只攻一个核心难点</b><small>用问题串推进生成</small></div><time>7′</time></li>
             <li><span>03</span><div><b>例题、小结、板书闭环</b><small>让评委看见完整课堂</small></div><time>4′</time></li>
           </ol>
           <button onClick={() => { const candidate = sections[Math.floor(Math.random() * sections.length)]; setSelectedId(candidate.id); setTimeout(startPractice, 0); }}>随机抽一节练习</button>
+          <p className="hero-encouragement">不用一次讲得完美。今天比昨天多讲清一个问题，就是扎实的进步。</p>
         </div>
       </section>
 
@@ -333,7 +430,7 @@ export default function Home() {
           <div className="reader-tabs" role="tablist">
             {([
               ["rescue", "卡壳速查"],
-              ["timeline", "12分钟提纲"],
+              ["timeline", "试讲流程"],
               ["script", "完整讲稿"],
               ["sources", "来源与审核"],
             ] as [ReaderMode, string][]).map(([mode, label]) => <button key={mode} className={readerMode === mode ? "active" : ""} onClick={() => setReaderMode(mode)} role="tab" aria-selected={readerMode === mode}>{label}</button>)}
@@ -361,22 +458,29 @@ export default function Home() {
 
             {readerMode === "script" && (
               <article className="script-copy">
-                <div className="script-note">这是一份可练习的原创综合稿，不是网络文章的复制。练习时先用自己的语言复述，再对照关键节点补漏。</div>
-                <h3>一、导入与课题</h3>
-                <p>同学们，请先观察这样一个情境：{teachingCase.opening} 大家已经注意到，原有知识还不足以把这个问题说清楚。今天我们共同研究“{selected.title}”。</p>
-                <h3>二、问题推进与概念生成</h3>
-                <p>请大家先独立思考第一个问题：{teachingCase.questions[0]} 我们把同学们的想法写在黑板左侧。接着追问：{teachingCase.questions[1]} 此时先允许直观描述，再引导把图形语言、文字语言与符号语言相互转换。</p>
-                <p>通过比较可以发现，本节的关键不只是记住一个结论，而是理解“{selected.focus}”。请特别注意条件的完整性和研究对象的范围。</p>
-                <h3>三、例题与变式</h3>
-                <p>{selected.example} 请一位同学说明选择这种方法的依据。完成后只改变一个条件，比较原方法是否仍然适用，并指出最容易出现的错误：{selected.pitfall}</p>
-                <h3>四、小结与作业</h3>
-                <p>{teachingCase.closing} 请用一句话说出本节的核心结论，再用一个箭头画出解决这类问题的基本路径。课后完成一道基础复现题和一道条件变化题。</p>
+                <div className="script-note"><b>练习提醒</b> 不必逐字背诵。先抓住“问题—活动—追问—评价—结论”五个节点，再把这份稿子转化成自己的课堂语言。</div>
+                <section className="interview-brief">
+                  <div><span>教学目标</span><ul>{teachingCase.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></div>
+                  <div><span>教学重点</span><p>{teachingCase.keyPoint}</p></div>
+                  <div><span>教学难点</span><p>{teachingCase.difficulty}</p></div>
+                  <div><span>素养落点</span><p>{teachingCase.literacy}</p></div>
+                </section>
+                {teachingCase.scriptBlocks.map((block) => (
+                  <section className="script-block" key={block.title}>
+                    <h3>{block.title}</h3>
+                    {block.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </section>
+                ))}
+                <aside className="script-encouragement">
+                  <b>给正在练习的你</b>
+                  <p>试讲不是背得一字不差，而是让评委看见你能把数学讲明白、把学生带进来。哪怕中间停顿一下，只要沿着核心问题继续推进，你就在完成一节真实的课。</p>
+                </aside>
               </article>
             )}
 
             {readerMode === "sources" && (
               <div className="source-list">
-                <div className="audit-banner"><b>内容状态：结构复核</b><span>教材目录已核对 · 12分钟节奏已校准 · 来源可追溯</span></div>
+                <div className="audit-banner"><b>内容状态：结构复核</b><span>教材目录已核对 · 教学环节完整 · 来源可追溯</span></div>
                 <p className="source-intro">本稿根据本地教材、课程标准与公开教学案例综合重构，只保留可迁移的教学思路，不收录或冒充他人完整逐字稿。</p>
                 {sourceIdsFor(selected).map((source) => (
                   <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><strong>{source.label}</strong><small>{source.org} · {source.note}</small></div></a>
@@ -391,12 +495,12 @@ export default function Home() {
         <div><p className="eyebrow">内容方法</p><h2>不是“背稿库”，而是可追溯的讲课支架</h2></div>
         <div className="method-grid">
           <article><span>01</span><h3>目录以教材为准</h3><p>五册、十八章、七十三个编号节，逐册核对；不把旧版目录混入新版人教 A 版。</p></article>
-          <article><span>02</span><h3>试讲与说课分开</h3><p>本站默认 12 分钟无生试讲：真的“讲课”，包含提问、预设回应、板书和课堂收束。</p></article>
-          <article><span>03</span><h3>多源综合而非搬运</h3><p>公开课与教学设计只用于提炼问题链和教学路径，每份站内稿均按 12 分钟重新组织。</p></article>
+          <article><span>02</span><h3>试讲与说课分开</h3><p>真正进入课堂语言，包含提问、等待、预设回应、教师评价、板书动作和课堂收束。</p></article>
+          <article><span>03</span><h3>多源综合而非搬运</h3><p>公开课与教学设计用于提炼问题链和教学路径，站内内容按教师招聘面试场景重新组织。</p></article>
           <article><span>04</span><h3>先正确，再好听</h3><p>数学准确、教材对齐、时长可执行、来源可查，是进入资料库的四道门槛。</p></article>
           <div className="rule-evidence">
-            <b>为什么默认 12 分钟“试讲”？</b>
-            <p>各地规则并不统一，网站把考核形式与时长分开记录；默认模式对应明确采用 12 分钟试讲的公开招聘方案。</p>
+            <b>考场呈现要抓住什么？</b>
+            <p>各地考核形式与时长并不完全一致，但完整的教学结构、准确的数学表达、可见的学生参与和自然的课堂评价具有普遍参考价值。</p>
             <a href="https://www.heyuan.gov.cn/bmjy/hysrlzyhshbzj/gggs/content/post_703830.html" target="_blank" rel="noreferrer">河源市：试讲不超过 12 分钟 ↗</a>
             <a href="https://jnjy.jining.gov.cn/art/2026/5/7/art_14566_2711005.html" target="_blank" rel="noreferrer">济宁市：采用说课形式不得分 ↗</a>
           </div>
@@ -404,13 +508,13 @@ export default function Home() {
       </section>
 
       <footer>
-        <div className="brand"><span className="brand-mark">12′</span><span><strong>十二分</strong><small>高中数学试讲库</small></span></div>
+        <div className="brand"><span className="brand-mark">讲</span><span><strong>十二分</strong><small>高中数学试讲库</small></span></div>
         <p>用于个人备考与教学研究。外部资源版权归原作者及发布机构所有。</p>
         <a href="#top">回到顶部 ↑</a>
       </footer>
 
       {timerOpen && (
-        <div className="practice-overlay" role="dialog" aria-modal="true" aria-label="12分钟试讲练习">
+        <div className="practice-overlay" role="dialog" aria-modal="true" aria-label="试讲计时练习">
           <div className="practice-modal">
             <button className="modal-close" onClick={() => { setTimerOpen(false); setRunning(false); }} aria-label="关闭练习">×</button>
             <p className="eyebrow">{selected.code} · {teachingCase.title}</p>
@@ -419,6 +523,7 @@ export default function Home() {
             <div className="clock-progress"><i style={{ width: `${((720 - remaining) / 720) * 100}%` }}></i></div>
             <div className="practice-prompt">
               <small>{revealLevel === 0 ? "先独立讲，卡住时再逐层揭示" : `已打开第 ${revealLevel} 层提示`}</small>
+              {revealLevel === 0 && <p className="practice-encouragement">慢一点也没关系。先把第一句话说出来，课堂就开始了。</p>}
               {revealLevel >= 1 && <p><b>下一步目标：</b>围绕“{selected.focus}”推进到核心概念或结论。</p>}
               {revealLevel >= 2 && <p><b>建议追问：</b>{teachingCase.questions[Math.min(1, teachingCase.questions.length - 1)]}</p>}
               {revealLevel >= 3 && <p><b>可直接接上：</b>“{teachingCase.transitions[0]}”随后进入例题：{selected.example}</p>}
@@ -428,6 +533,7 @@ export default function Home() {
               <button className="primary" onClick={() => setRunning((value) => !value)}>{running ? "暂停" : remaining < 720 ? "继续" : "开始计时"}</button>
             </div>
             <button className="finish" onClick={finishPractice}>结束并标记为已练</button>
+            <p className="modal-encouragement">每一次完整开口，都在让下一次更从容。</p>
           </div>
         </div>
       )}
