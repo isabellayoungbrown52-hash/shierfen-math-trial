@@ -165,7 +165,22 @@ a { color: inherit; text-decoration: none; }
 .hero-card > button { width: 100%; margin-top: 12px; padding: 13px; border: 0; border-radius: 9px; background: var(--lime); color: #193a37; font-weight: 800; cursor: pointer; }
 .hero-card .hero-encouragement { margin: 16px 2px 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.13); color: #d7e6dd; font-size: 12px; line-height: 1.7; }
 
-.library, .reader, .method { padding: 92px clamp(24px, 7vw, 108px); }
+.textbook-lookup, .library, .reader, .method { padding: 92px clamp(24px, 7vw, 108px); }
+.textbook-lookup { border-top: 1px solid var(--line); background: #f8f6ef; }
+.textbook-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.textbook-card { min-height: 270px; display: grid; grid-template-columns: 35px 1fr; overflow: hidden; border: 1px solid #d7d9d1; border-radius: 13px; background: #fff; box-shadow: 0 12px 30px rgba(38, 53, 47, .055); }
+.book-spine { padding: 16px 0; display: flex; align-items: center; justify-content: space-between; flex-direction: column; background: var(--book-accent); color: #fff; }
+.book-spine span { writing-mode: vertical-rl; font-size: 10px; letter-spacing: .16em; }
+.book-spine b { font-family: Georgia, serif; font-size: 12px; }
+.book-copy { padding: 22px 18px 18px; display: flex; flex-direction: column; }
+.book-copy small { color: #7a8580; font-size: 10px; letter-spacing: .06em; }
+.book-copy h3 { margin: 30px 0 10px; color: var(--book-accent); font-family: STSong, SimSun, serif; font-size: 23px; line-height: 1.35; }
+.book-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.book-copy > div { margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #ecece6; font-size: 11px; }
+.book-copy > div span { color: #87918c; }
+.book-copy a { color: var(--book-accent); font-weight: 800; }
+.book-copy a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.textbook-note { margin: 16px 0 0; color: #7a8580; font-size: 12px; }
 .library { background: #f0eee7; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .section-heading { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: end; margin-bottom: 36px; }
 .section-heading h2, .reader h2, .method h2 { margin: 0; font-family: STSong, SimSun, serif; font-size: clamp(32px, 4vw, 50px); line-height: 1.25; }
@@ -321,6 +336,7 @@ footer > a { font-size: 12px; color: #d7e69d; }
 @media (max-width: 1050px) {
   .hero { grid-template-columns: 1fr; }
   .hero-card { width: min(640px, 92%); justify-self: center; }
+  .textbook-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .method { grid-template-columns: 1fr; }
 }
@@ -338,7 +354,10 @@ footer > a { font-size: 12px; color: #d7e69d; }
   .hero-search a { grid-column: 1 / -1; text-align: center; }
   .hero-stats { gap: 8px 17px; }
   .hero-card { width: calc(100% - 18px); padding: 22px; box-shadow: 12px 15px 0 #dfe6c7; }
-  .library, .reader, .method { padding: 68px 18px; }
+  .textbook-lookup, .library, .reader, .method { padding: 68px 18px; }
+  .textbook-grid { grid-template-columns: 1fr; }
+  .textbook-card { min-height: 218px; }
+  .book-copy h3 { margin-top: 20px; }
   .section-heading { grid-template-columns: 1fr; gap: 8px; }
   .section-heading > p { justify-self: start; }
   .library-layout { grid-template-columns: 1fr; }

@@ -6,6 +6,18 @@ import { sections, type Section } from "../data/curriculum";
 type CaseKind = "textbook" | "inquiry";
 type ReaderMode = "rescue" | "timeline" | "script" | "sources";
 
+const TEXTBOOKS = [
+  { id: "b1", title: "必修第一册", pages: 271, accent: "#315f68", contentId: "6e764703-6e5e-4ea3-9462-34652c2678ef" },
+  { id: "b2", title: "必修第二册", pages: 283, accent: "#8a593f", contentId: "d296fc79-8d47-4b18-862c-6df49adc2ce0" },
+  { id: "x1", title: "选择性必修第一册", pages: 155, accent: "#536f43", contentId: "d0fd2c1f-6b4f-43f0-8229-de0a53b197df" },
+  { id: "x2", title: "选择性必修第二册", pages: 115, accent: "#72618a", contentId: "99c1fb5b-d1e0-4238-90b9-a573ab84bf08" },
+  { id: "x3", title: "选择性必修第三册", pages: 155, accent: "#98694f", contentId: "ffaba6c3-497d-47b0-b91a-784f43625507" },
+];
+
+function textbookUrl(contentId: string) {
+  return `https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=${contentId}&catalogType=tchMaterial&subCatalog=tchMaterial`;
+}
+
 const VOLUMES = [
   "必修第一册",
   "必修第二册",
@@ -95,10 +107,75 @@ function sourceIdsFor(section: Section) {
   return Array.from(new Set(ids)).map((id) => SOURCE_POOL.find((source) => source.id === id)!);
 }
 
+function lessonDesignFor(section: Section) {
+  const topic = `${section.chapter}${section.title}${section.focus}`;
+  if (/集合|量词|条件|逻辑/.test(topic)) return {
+    activity: "让学生把自然语言逐句翻译成集合或逻辑语言，并用元素检验、集合包含或反例核对表述",
+    evidence: "对象是否明确、范围是否给定、推出方向是否正确，是判断表述严谨性的三条证据",
+    variation: "改变研究范围或调换命题方向，比较原结论是否仍然成立",
+    boardMove: "把自然语言写在左侧，符号表达写在右侧，用箭头对应关键词与数学关系",
+  };
+  if (/不等式|最值|方程/.test(topic)) return {
+    activity: "先判断各量的范围与符号，再比较代数变形、函数图象和构造方法各自的适用条件",
+    evidence: "每一步等价变形都要保留定义域、符号与取等条件，不能只写最后结果",
+    variation: "改变参数符号、端点是否取到或取等条件，检查解集和最值是否随之改变",
+    boardMove: "在主式旁单列条件栏，把变形依据、符号变化和取等条件一一对齐",
+  };
+  if (/三角|正弦|余弦|弧度|单位圆/.test(topic)) return {
+    activity: "借助单位圆、关键角和图象变化，让学生从坐标关系中解释公式与性质，而不是只背口诀",
+    evidence: "角的位置、坐标符号、周期与定义域共同决定结论，图象直观必须与代数表达相互印证",
+    variation: "改变角所在象限、周期范围或参数符号，判断函数值与图象特征怎样变化",
+    boardMove: "保留单位圆或关键点草图，在旁边同步记录坐标变化和对应公式",
+  };
+  if (/空间|立体|空间向量/.test(topic)) return {
+    activity: "先在模型中识别点、线、面关系，再把空间直观转化为可证明的几何条件或向量关系",
+    evidence: "图形只能帮助发现关系，最终结论必须由判定定理、性质定理或向量运算给出",
+    variation: "移动一个点或改变一组平行、垂直条件，判断原有空间关系是否保持",
+    boardMove: "规范画出空间图形，用不同线型表示可见线与遮挡线，并在右侧写出证明链",
+  };
+  if (/直线|圆|椭圆|双曲线|抛物线|平面向量/.test(topic)) return {
+    activity: "让学生在图形观察、坐标表示和代数运算之间往返，寻找决定位置与数量关系的关键条件",
+    evidence: "几何结论要能回到方程、向量或距离关系中验证，运算结果也要回到图形解释",
+    variation: "改变斜率、位置关系或参数取值，比较图形形状、交点个数与结论的变化",
+    boardMove: "左侧画示意图并标注已知量，右侧按条件—关系—结论写出代数化过程",
+  };
+  if (/概率|随机|统计|抽样|分布|回归|相关|成对数据/.test(topic)) return {
+    activity: "从真实随机情境或数据表出发，先明确样本空间、随机变量和统计量，再选择合适模型",
+    evidence: "结论必须说明数据来源、事件条件或模型假设，数值结果要回到原情境解释",
+    variation: "改变条件事件、抽样方式或数据中的一个观测值，比较概率和统计结论是否稳定",
+    boardMove: "依次写出情境对象、事件或变量、计算模型和实际解释，避免只留下公式",
+  };
+  if (/数列|数学归纳法/.test(topic)) return {
+    activity: "通过前几项观察变化规律，再把局部发现转化为递推关系、通项表达或严格证明",
+    evidence: "有限项只能支持猜想，通项推导、递推验证或归纳证明才能说明一般性",
+    variation: "改变首项、公差、公比或递推条件，分析原规律和求解路径怎样调整",
+    boardMove: "按特殊项—规律猜想—一般表达—验证说明的顺序组织板书",
+  };
+  if (/函数|指数|对数|幂函数|导数/.test(topic)) return {
+    activity: "从对应关系、数据或图象出发，先检查定义域，再用解析式与图象共同研究变化规律",
+    evidence: "函数性质必须指明定义域或区间，图象判断要能用代数关系或导数符号说明",
+    variation: "改变参数、定义域或研究区间，判断图象位置、单调性和最值结论是否改变",
+    boardMove: "把定义域写在板书首位，随后并列呈现解析推理、图象特征与性质结论",
+  };
+  if (/计数|排列|组合|二项式/.test(topic)) return {
+    activity: "让学生先辨认任务是分类还是分步，再通过小规模枚举检查是否重复、遗漏",
+    evidence: "计数方案必须说明对象、顺序与限制条件，结果要能由另一种方法或枚举进行校验",
+    variation: "增加一个限制条件或改变是否计序，比较计数模型与结果如何变化",
+    boardMove: "用流程图标出分类与分步，在每条分支旁写清限制条件和计数依据",
+  };
+  return {
+    activity: "让学生先用具体例子形成直观判断，再用定义、性质或运算把判断提升为一般结论",
+    evidence: "结论要同时交代研究对象、成立条件、推理依据与规范表达",
+    variation: "改变一个关键条件，比较原方法的适用范围和需要调整的步骤",
+    boardMove: "按问题—依据—结论—应用的顺序留下板书主线",
+  };
+}
+
 function createCase(section: Section, kind: CaseKind) {
   const isInquiry = kind === "inquiry";
   const title = isInquiry ? "问题探究型" : "教材逻辑型";
   const topic = `${section.chapter}${section.title}${section.focus}`;
+  const design = lessonDesignFor(section);
   const literacy = /概率|统计|随机|回归|抽样|数据/.test(topic)
     ? "数据分析、数学建模与理性判断"
     : /空间|立体|向量|直线|圆|椭圆|双曲线|抛物线/.test(topic)
@@ -159,8 +236,8 @@ function createCase(section: Section, kind: CaseKind) {
       title: isInquiry ? "二、自主尝试与交流猜想" : "二、回顾旧知与提出问题",
       paragraphs: [
         isInquiry
-          ? `请大家先独立思考，再与同桌交流：${questions[0]} 可以画图、举例、列表，也可以从已有定义或性质出发。交流时不仅要说“我认为是什么”，还要说“我的依据是什么”。教师巡视，选择一种直观方案和一种符号方案进行展示。`
-          : `先回忆与本节最相关的旧知识。请一位同学说说，我们过去遇到类似对象时通常从哪些方面研究。很好，可以从对象、条件、表示和关系四个角度展开。现在回到情境：${questions[0]} 教师根据回答圈出关键信息，去掉与数学关系无关的描述。`,
+          ? `【自主探究】请大家先独立思考，再与同桌交流：${questions[0]} 本次探究要特别注意：${design.activity}。交流时不仅要说“我认为是什么”，还要说“我的依据是什么”。【巡视】教师选择一种直观方案和一种符号方案进行展示。`
+          : `【旧知唤醒】先回忆与本节最相关的知识。我们过去研究类似对象时，通常从对象、条件、表示和关系四个角度展开。现在回到情境：${questions[0]} 【板书】圈出关键信息，去掉与数学关系无关的描述。接下来请尝试：${design.activity}。`,
         isInquiry
           ? `第一位同学借助特殊例子得到了一个猜想，思路很敏锐；第二位同学尝试用符号说明，方向更接近一般结论。${transitions[0]} 请大家继续追问：${questions[1]}`
           : `由大家的回答可以看出，新知识并不是凭空出现的，而是原有知识在新问题中的自然延伸。${transitions[0]} 因此，本节要集中解决的核心问题是：${section.coreQuestion}`,
@@ -169,23 +246,23 @@ function createCase(section: Section, kind: CaseKind) {
     {
       title: "三、建构新知与突破难点",
       paragraphs: [
-        `请大家观察、比较刚才的几种表示。我们要研究的核心是“${section.focus}”。先说研究对象，再说成立条件，最后给出结论。教师边追问边板书关键词，并请学生尝试把口头描述改写成规范表达。${transitions[1]}`,
+        `请大家观察、比较刚才的几种表示。我们要研究的核心是“${section.focus}”。先说研究对象，再说成立条件，最后给出结论。【追问】判断是否成立，不能只凭感觉，我们应当寻找什么证据？${design.evidence}。${transitions[1]}`,
         `这里给大家半分钟整理。谁愿意完整表述？这位同学已经说出了主要关系，但还缺少条件；请旁边同学补充。现在表述完整了。数学结论的严谨性往往就体现在这些容易被忽略的条件中。请全班一起检查：对象是否明确、符号是否统一、推理方向是否正确。`,
-        `为了真正理解，而不是机械记忆，我们再回答一个“为什么”：${questions[2]} 请大家从${representation}中的两个角度相互印证。经过比较，我们得到的不仅是结论，也得到了一条可以迁移的方法路径：先观察结构，再选择表示，随后完成推理，最后回到条件检验。`,
+        `为了真正理解，而不是机械记忆，我们再回答一个“为什么”：${questions[2]} 请大家从${representation}中的两个角度相互印证。【板书】${design.boardMove}。经过比较，我们得到的不仅是结论，也得到了一条可以迁移的方法路径：先观察结构，再选择表示，随后完成推理，最后回到条件检验。`,
       ],
     },
     {
       title: "四、典型例题与规范示范",
       paragraphs: [
         `下面看一道能够集中体现本节方法的例题。${section.example} 请先不要急着计算，默读题目并圈出决定方法的条件。哪位同学说一说第一步做什么？很好，先识别研究对象和已知条件，再确定应调用的定义、性质或关系。`,
-        `教师板演时按“审题—选法—推理或运算—检验”四步展开。每写一步都说明依据，不省略关键条件；涉及图形时同步标注，涉及符号时说明其含义。请大家观察：真正决定解题方向的不是运算量，而是对题目结构的识别。`,
+        `【板演】我们按“审题—选法—推理或运算—检验”四步完成。${design.boardMove}。每写一步都说明依据，不省略关键条件。请大家观察：真正决定解题方向的不是运算量，而是对题目结构的识别。`,
         `结果得到后不立即结束。我们把结论代回原条件，检查范围、符号、端点或实际意义是否满足。请一位同学复述完整思路，另一位同学评价其中哪一步最能体现本节核心方法。这样的互评能帮助我们把“会做一道题”提升为“掌握一类题”。`,
       ],
     },
     {
       title: "五、变式练习与课堂评价",
       paragraphs: [
-        `现在把例题中的一个关键条件稍作改变，其余条件保持不变。请大家先判断：原方法能否直接使用？若不能，应该调整哪一步？给大家一分钟独立完成，完成后与同桌核对依据，不只核对答案。`,
+        `【变式】${design.variation}。请大家先判断原方法能否直接使用；若不能，应该调整哪一步。给大家一分钟独立完成，完成后与同桌核对依据，不只核对答案。`,
         `我看到多数同学能够沿用主方法，也有同学在条件变化处出现了分歧。请这位同学展示。你的思路主线是对的，问题出在条件检查不够完整；能够发现并修正，说明你已经在真正理解。另一种解法也很有价值，它从不同表示出发，最后回到了同一个核心关系。`,
         `${transitions[2]} 通过原题与变式的对照可以发现：方法不是固定步骤的堆叠，适用条件才是连接知识与问题的桥梁。`,
       ],
@@ -194,7 +271,7 @@ function createCase(section: Section, kind: CaseKind) {
       title: "六、易错辨析与板书回扣",
       paragraphs: [
         `请判断下面这种说法是否严谨：${section.pitfall} 不急着回答“对”或“错”，请指出错误发生在对象、条件、推理还是表达。教师根据学生回答，用不同颜色在板书上标出易错位置。`,
-        `纠错时我们采用三步：先找到缺失或误用的条件，再说明为什么会导致错误，最后给出规范改写。这样处理易错点，评委能够看到课堂不仅完成了知识传递，还落实了思维诊断和即时评价。`,
+        `【纠错】我们采用三步：先找到缺失或误用的条件，再说明为什么会导致错误，最后给出规范改写。请大家把修正后的表达与原表达逐项对照，并在最关键的条件下面画线。`,
       ],
     },
     {
@@ -243,7 +320,7 @@ export default function Home() {
   const [activeVolume, setActiveVolume] = useState("全部教材");
   const [selectedId, setSelectedId] = useState(sections[0]?.id ?? "");
   const [caseKind, setCaseKind] = useState<CaseKind>("textbook");
-  const [readerMode, setReaderMode] = useState<ReaderMode>("rescue");
+  const [readerMode, setReaderMode] = useState<ReaderMode>("script");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [practiced, setPracticed] = useState<string[]>([]);
   const [timerOpen, setTimerOpen] = useState(false);
@@ -309,18 +386,18 @@ export default function Home() {
           <span><strong>十二分</strong><small>高中数学试讲库</small></span>
         </a>
         <nav aria-label="主导航">
-          <a href="#library">教材库</a>
+          <a href="#textbooks">教材速查</a>
+          <a href="#library">试讲目录</a>
           <a href="#case-reader">试讲稿</a>
-          <a href="#sources">来源说明</a>
         </nav>
         <button className="header-practice" onClick={startPractice}>开始练习</button>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">人教 A 版 · 无生试讲 · 随时救场</p>
-          <h1>卡壳时，<br /><em>三步找回讲课思路。</em></h1>
-          <p className="hero-lead">按教材原目录收录五册内容。每节提供两份完整参考稿，覆盖教学目标、重难点、课堂互动、板书、例题、变式和收束，既能快速救场，也能逐段精练。</p>
+          <p className="eyebrow">人教 A 版 · 高中数学 · 教师编面试</p>
+          <h1>高中数学<br /><em>试讲资料库</em></h1>
+          <p className="hero-lead">五册教材、完整目录与逐节参考讲稿。每份内容覆盖教学目标、重难点、问题链、课堂互动、板书、例题、变式和课堂收束。</p>
           <label className="hero-search">
             <span aria-hidden="true">⌕</span>
             <input
@@ -335,7 +412,7 @@ export default function Home() {
             <span><strong>5</strong>册教材</span>
             <span><strong>{chapterCount}</strong>章</span>
             <span><strong>{sections.length}</strong>节</span>
-            <span><strong>{sections.length * 2}</strong>份参考提纲</span>
+            <span><strong>{sections.length * 2}</strong>份完整讲稿</span>
           </div>
         </div>
         <div className="hero-card" aria-label="示例试讲节奏">
@@ -349,6 +426,27 @@ export default function Home() {
           <button onClick={() => { const candidate = sections[Math.floor(Math.random() * sections.length)]; setSelectedId(candidate.id); setTimeout(startPractice, 0); }}>随机抽一节练习</button>
           <p className="hero-encouragement">不用一次讲得完美。今天比昨天多讲清一个问题，就是扎实的进步。</p>
         </div>
+      </section>
+
+      <section className="textbook-lookup" id="textbooks">
+        <div className="section-heading">
+          <div><p className="eyebrow">教材速查</p><h2>五册教材，随时逐页翻阅</h2></div>
+          <p>教材由国家中小学智慧教育平台提供，点击后进入对应册次的正版在线阅读页。</p>
+        </div>
+        <div className="textbook-grid">
+          {TEXTBOOKS.map((book, index) => (
+            <article className="textbook-card" key={book.id} style={{ "--book-accent": book.accent } as React.CSSProperties}>
+              <div className="book-spine"><span>人教 A 版</span><b>{String(index + 1).padStart(2, "0")}</b></div>
+              <div className="book-copy">
+                <small>普通高中教科书 · 数学</small>
+                <h3>{book.title}</h3>
+                <p>国家平台正版教材 · 支持逐页阅读</p>
+                <div><span>{book.pages} 页</span><a href={textbookUrl(book.contentId)} target="_blank" rel="noreferrer">打开教材 ↗</a></div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="textbook-note">教材阅读页由国家平台提供。若微信内置浏览器显示不完整，可选择“在浏览器中打开”。</p>
       </section>
 
       <section className="library" id="library">
@@ -395,7 +493,7 @@ export default function Home() {
                   <div className="card-footer">
                     <span><i></i>2 份讲稿</span>
                     {practiced.includes(section.id) && <span className="done">已练</span>}
-                    <button onClick={() => { setSelectedId(section.id); setReaderMode("rescue"); document.getElementById("case-reader")?.scrollIntoView({ behavior: "smooth" }); }}>查看讲稿 →</button>
+                    <button onClick={() => { setSelectedId(section.id); setReaderMode("script"); document.getElementById("case-reader")?.scrollIntoView({ behavior: "smooth" }); }}>查看讲稿 →</button>
                   </div>
                 </article>
               ))}
@@ -429,9 +527,9 @@ export default function Home() {
         <div className="reader-shell">
           <div className="reader-tabs" role="tablist">
             {([
-              ["rescue", "卡壳速查"],
-              ["timeline", "试讲流程"],
               ["script", "完整讲稿"],
+              ["rescue", "课堂提要"],
+              ["timeline", "试讲流程"],
               ["sources", "来源与审核"],
             ] as [ReaderMode, string][]).map(([mode, label]) => <button key={mode} className={readerMode === mode ? "active" : ""} onClick={() => setReaderMode(mode)} role="tab" aria-selected={readerMode === mode}>{label}</button>)}
           </div>

@@ -21,7 +21,8 @@ test("server-renders the 十二分 product page", async () => {
   const html = await response.text();
   assert.match(html, /<title>十二分｜高中数学教师编试讲库<\/title>/);
   assert.match(html, /高中数学试讲库/);
-  assert.match(html, /卡壳时/);
+  assert.match(html, /教材速查/);
+  assert.match(html, /完整讲稿/);
   assert.match(html, /73/);
   assert.match(html, /146/);
 });
