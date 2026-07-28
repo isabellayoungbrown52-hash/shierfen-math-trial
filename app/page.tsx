@@ -123,21 +123,38 @@ function createCase(section: Section, kind: CaseKind) {
     : /概率|统计|随机|回归|抽样|数据/.test(topic)
       ? "情境语言、数据表示与符号语言"
       : "文字语言、符号语言与必要的图象表示";
+  const pathway = isInquiry
+    ? {
+        driverQuestion: section.coreQuestion,
+        entryContext: `不先给出课题与结论，直接呈现开放材料：${section.hook}`,
+        learningAction: `学生先独立提出猜想，再以小组为单位选择${representation}中的至少两种表示进行检验；教师只记录分歧，不提前裁决`,
+        exampleTask: `把原例题改造成开放探究：${section.example} 学生先提出两种可能路径，比较各自依据后再选择方法`,
+        boundaryTask: `由学生主动改变一个关键条件，构造能支持或推翻原猜想的新例子，并说明方法边界`,
+        boardLine: "学生问题 → 初始猜想 → 多种证据 → 修正结论 → 新问题",
+      }
+    : {
+        driverQuestion: `“${section.focus}”怎样从已有知识自然产生，并形成规范、可复用的数学方法？`,
+        entryContext: `先回顾与本节直接相关的旧知识，再对照教材典型情境：${section.hook}`,
+        learningAction: `${design.activity}；教师按“研究对象—成立条件—规范表示—方法应用”四步搭设支架`,
+        exampleTask: `按教材典型例题进行规范示范：${section.example} 重点呈现审题、选法、书写和检验的完整格式`,
+        boundaryTask: `${design.variation}，由教师给出变式，学生判断原方法能否直接迁移`,
+        boardLine: `旧知依据 → 新知定义 → 性质方法 → 典型例题 → 条件边界`,
+      };
   const opening = isInquiry
-    ? `请看老师呈现的材料：${section.hook} 先不急着下结论，请大家独立观察十秒钟，说一说你发现了什么、最想验证什么。`
-    : `请看大屏幕上的问题：${section.hook} 这个情境与我们学过的哪些知识有关？其中又出现了什么新的研究对象？`;
+    ? `请看老师呈现的材料：${pathway.entryContext}。先不说今天学什么，请大家独立观察十秒钟，写下一个你真正想解决的问题。`
+    : `请回忆上节课最相关的知识，再看教材中的典型情境：${pathway.entryContext}。旧知识在哪一步不够用了？`;
   const questions = isInquiry
     ? [
-        section.coreQuestion,
+        pathway.driverQuestion,
         `从刚才的观察中，哪些量、图形或关系保持不变，哪些正在变化？这能支持怎样的猜想？`,
         `这个猜想只对眼前的例子成立，还是对本节研究对象普遍成立？怎样借助${representation}小心求证？`,
-        `若改变例题中的一个关键条件，原结论或原方法的适用范围会怎样变化？`,
+        pathway.boundaryTask,
       ]
     : [
-        `这个情境中需要研究的数学对象是什么？`,
-        section.coreQuestion,
+        `已有知识能够解决到哪一步，新出现的数学对象是什么？`,
+        pathway.driverQuestion,
         `结论成立需要哪些条件，怎样用规范语言表达？`,
-        `这一步为什么可以这样做，它体现了哪一种数学方法？`,
+        `教材例题中的哪一个条件决定了方法选择，标准书写应保留哪些步骤？`,
       ];
 
   const transitions = isInquiry
@@ -153,11 +170,13 @@ function createCase(section: Section, kind: CaseKind) {
       ];
   const objectives = [
     `知识与技能：理解“${section.focus}”，能够辨认适用条件，并用规范的数学语言完成表示、推理或运算。`,
-    `过程与方法：经历“情境观察—提出问题—形成猜想—说明理由—迁移应用”的过程，学会在${representation}之间转换。`,
+    isInquiry
+      ? `过程与方法：经历“自主提问—形成猜想—多路求证—修正结论—创编变式”的学生探究过程，学会在${representation}之间转换。`
+      : `过程与方法：沿“旧知唤醒—概念生成—规范表达—例题示范—条件迁移”的教材逻辑形成稳定方法。`,
     `核心素养：发展${literacy}，形成先审条件、再选方法、最后检验结论的学习习惯。`,
   ];
   const keyPoint = `把“${section.focus}”讲清楚，并能在典型问题中准确识别和运用。`;
-  const difficulty = `围绕“${section.coreQuestion}”完成由直观认识到严谨表达的跨越，避免只记结论、不讲依据。`;
+  const difficulty = `围绕“${pathway.driverQuestion}”完成由直观认识到严谨表达的跨越，避免只记结论、不讲依据。`;
 
   const scriptBlocks = [
     {
@@ -171,11 +190,11 @@ function createCase(section: Section, kind: CaseKind) {
       title: isInquiry ? "二、自主尝试与交流猜想" : "二、回顾旧知与提出问题",
       paragraphs: [
         isInquiry
-          ? `【自主探究】请大家先独立思考，再与同桌交流：${questions[0]} 本次探究要特别注意：${design.activity}。交流时不仅要说“我认为是什么”，还要说“我的依据是什么”。【巡视】教师选择一种直观方案和一种符号方案进行展示。`
-          : `【旧知唤醒】先回忆与本节最相关的知识。我们过去研究类似对象时，通常从对象、条件、表示和关系四个角度展开。现在回到情境：${questions[0]} 【板书】圈出关键信息，去掉与数学关系无关的描述。接下来请尝试：${design.activity}。`,
+          ? `【自主探究】请大家先独立思考，再与同桌交流：${questions[0]} ${pathway.learningAction}。交流时不仅要说“我认为是什么”，还要说“我的依据是什么”。`
+          : `【旧知唤醒】先回忆与本节最相关的知识。现在回到情境：${questions[0]} 【板书】圈出新旧知识的连接点。接下来按教材研究顺序推进：${pathway.learningAction}。`,
         isInquiry
           ? `第一位同学借助特殊例子得到了一个猜想，思路很敏锐；第二位同学尝试用符号说明，方向更接近一般结论。${transitions[0]} 请大家继续追问：${questions[1]}`
-          : `由大家的回答可以看出，新知识并不是凭空出现的，而是原有知识在新问题中的自然延伸。${transitions[0]} 因此，本节要集中解决的核心问题是：${section.coreQuestion}`,
+          : `由大家的回答可以看出，新知识并不是凭空出现的，而是原有知识在新问题中的自然延伸。${transitions[0]} 因此，本节要集中解决的核心问题是：${pathway.driverQuestion}`,
       ],
     },
     {
@@ -189,15 +208,17 @@ function createCase(section: Section, kind: CaseKind) {
     {
       title: "四、典型例题与规范示范",
       paragraphs: [
-        `下面看一道能够集中体现本节方法的例题。${section.example} 请先不要急着计算，默读题目并圈出决定方法的条件。哪位同学说一说第一步做什么？很好，先识别研究对象和已知条件，再确定应调用的定义、性质或关系。`,
-        `【板演】我们按“审题—选法—推理或运算—检验”四步完成。${design.boardMove}。每写一步都说明依据，不省略关键条件。请大家观察：真正决定解题方向的不是运算量，而是对题目结构的识别。`,
+        `${isInquiry ? "下面进入开放任务，不规定唯一方法。" : "下面看教材中的典型例题。"}${pathway.exampleTask} 请先不要急着计算，圈出决定方法的条件，并说出你准备验证什么。`,
+        isInquiry
+          ? `【学生展示】先并列保留两种方案，分别追问“依据是什么、条件够不够、能否解释结果”。教师不代替学生板演，只把不同方案整理到“${pathway.boardLine}”的主线上。`
+          : `【教师板演】我们按“审题—选法—推理或运算—检验”四步完成。${design.boardMove}。每写一步都说明依据，不省略关键条件。`,
         `结果得到后不立即结束。我们把结论代回原条件，检查范围、符号、端点或实际意义是否满足。请一位同学复述完整思路，另一位同学评价其中哪一步最能体现本节核心方法。这样的互评能帮助我们把“会做一道题”提升为“掌握一类题”。`,
       ],
     },
     {
       title: "五、变式练习与课堂评价",
       paragraphs: [
-        `【变式】${design.variation}。请大家先判断原方法能否直接使用；若不能，应该调整哪一步。给大家一分钟独立完成，完成后与同桌核对依据，不只核对答案。`,
+        `【${isInquiry ? "学生创编" : "教师变式"}】${pathway.boundaryTask}。请大家先判断原方法能否直接使用；若不能，应该调整哪一步。`,
         `我看到多数同学能够沿用主方法，也有同学在条件变化处出现了分歧。请这位同学展示。你的思路主线是对的，问题出在条件检查不够完整；能够发现并修正，说明你已经在真正理解。另一种解法也很有价值，它从不同表示出发，最后回到了同一个核心关系。`,
         `${transitions[2]} 通过原题与变式的对照可以发现：方法不是固定步骤的堆叠，适用条件才是连接知识与问题的桥梁。`,
       ],
@@ -235,19 +256,20 @@ function createCase(section: Section, kind: CaseKind) {
     keyPoint,
     difficulty,
     literacy,
-    bookReference,
-    researchCase,
+    bookReference: isInquiry ? null : bookReference,
+    researchCase: isResearchAdaptation ? researchCase : null,
     problemOrigin,
     design,
+    pathway,
     scriptBlocks,
     closing: `今天我们围绕“${section.focus}”完成了从情境到表示、从猜想到论证、再到应用的过程。`,
     timeline: [
       { time: "0:00–1:00", label: "情境导入", content: opening },
       { time: "1:00–2:30", label: "明确问题", content: questions[0] },
-      { time: "2:30–6:30", label: "核心探究", content: `${section.coreQuestion} 引导学生经历观察、表示、归纳或推证。` },
-      { time: "6:30–9:30", label: "例题巩固", content: section.example },
+      { time: "2:30–6:30", label: isInquiry ? "学生生成与求证" : "教材建构与规范", content: `${pathway.driverQuestion} ${pathway.learningAction}。` },
+      { time: "6:30–9:30", label: isInquiry ? "开放任务比较" : "典型例题示范", content: pathway.exampleTask },
       { time: "9:30–11:00", label: "回扣小结", content: `从知识、方法与易错点三个层面回扣“${section.focus}”。` },
-      { time: "11:00–12:00", label: "作业收束", content: `基础题复现方法，变式题改变一个条件；板书停留在“${section.board}”。` },
+      { time: "11:00–12:00", label: "作业收束", content: `板书停留在“${pathway.boardLine}”。` },
     ],
   };
 }
@@ -486,7 +508,7 @@ export default function Home() {
           <div className="reader-content case-content-refresh" key={`${selected.id}-${caseKind}-${readerMode}`}>
             {readerMode === "rescue" && (
               <div className="rescue-grid">
-                <article className="rescue-opening"><span>驱动课堂的真问题</span><h3>{selected.coreQuestion}</h3><p>{selected.hook}</p></article>
+                <article className="rescue-opening"><span>本方案的驱动问题</span><h3>{teachingCase.pathway.driverQuestion}</h3><p>{teachingCase.pathway.entryContext}</p></article>
                 <article><span>递进问题链</span><ol>{teachingCase.questions.map((question, index) => <li key={question}><b>Q{index + 1}</b>{question}</li>)}</ol></article>
                 <article><span>过渡语</span>{teachingCase.transitions.map((transition) => <blockquote key={transition}>“{transition}”</blockquote>)}</article>
                 <article className="board-card"><span>板书骨架</span><div className="board"><b>{selected.code} {selected.title}</b><p>一、情境与问题</p><p>二、{selected.board}</p><p>三、例题与反思</p></div></article>
@@ -499,7 +521,7 @@ export default function Home() {
                 <div className="flowchart-head">
                   <div>
                     <span>贯穿全课的驱动问题</span>
-                    <h3>{selected.coreQuestion}</h3>
+                    <h3>{teachingCase.pathway.driverQuestion}</h3>
                   </div>
                   <strong>{teachingCase.problemOrigin}</strong>
                 </div>
@@ -507,8 +529,8 @@ export default function Home() {
                   <article>
                     <span>01</span>
                     <small>问题情境</small>
-                    <h3>让新知识有产生的必要</h3>
-                    <p>{selected.hook}</p>
+                    <h3>{caseKind === "inquiry" ? "隐去课题，先让学生提问" : "回扣旧知，明确学习缺口"}</h3>
+                    <p>{teachingCase.pathway.entryContext}</p>
                     <em>价值检验：生活、科学或数学意义至少具备一项</em>
                   </article>
                   <i aria-hidden="true">→</i>
@@ -516,8 +538,8 @@ export default function Home() {
                     <span>02</span>
                     <small>问题分析</small>
                     <h3>观察比较，形成猜想</h3>
-                    <p>{teachingCase.design.activity}。</p>
-                    <em>学生生成：说发现、提猜想、辨条件</em>
+                    <p>{teachingCase.pathway.learningAction}。</p>
+                    <em>{caseKind === "inquiry" ? "学生生成：提出问题、比较方案、修正猜想" : "教材建构：唤醒旧知、规范表达、形成方法"}</em>
                   </article>
                   <i aria-hidden="true">→</i>
                   <article>
@@ -531,9 +553,9 @@ export default function Home() {
                   <article>
                     <span>04</span>
                     <small>固化与运用</small>
-                    <h3>例题示范，变式验界</h3>
-                    <p>{selected.example}</p>
-                    <em>{teachingCase.design.variation}。</em>
+                    <h3>{caseKind === "inquiry" ? "比较方案，学生创编变式" : "教师示范，规范迁移方法"}</h3>
+                    <p>{teachingCase.pathway.exampleTask}</p>
+                    <em>{teachingCase.pathway.boundaryTask}。</em>
                   </article>
                 </div>
                 <div className="flowchart-loop">
@@ -573,7 +595,7 @@ export default function Home() {
 
             {readerMode === "script" && (
               <article className="script-copy">
-                <div className="script-note"><b>本节主线</b> {teachingCase.problemOrigin}：“{selected.coreQuestion}”<br />问题链服务于这个主问题，不把课堂讲成零散问答。</div>
+                <div className="script-note"><b>本方案主线</b> {teachingCase.problemOrigin}：“{teachingCase.pathway.driverQuestion}”<br />板书路径：{teachingCase.pathway.boardLine}</div>
                 <section className="interview-brief">
                   <div><span>教学目标</span><ul>{teachingCase.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></div>
                   <div><span>教学重点</span><p>{teachingCase.keyPoint}</p></div>
@@ -689,7 +711,7 @@ export default function Home() {
               {revealLevel === 0 && <p className="practice-encouragement">慢一点也没关系。先把第一句话说出来，课堂就开始了。</p>}
               {revealLevel >= 1 && <p><b>下一步目标：</b>围绕“{selected.focus}”推进到核心概念或结论。</p>}
               {revealLevel >= 2 && <p><b>建议追问：</b>{teachingCase.questions[Math.min(1, teachingCase.questions.length - 1)]}</p>}
-              {revealLevel >= 3 && <p><b>可直接接上：</b>“{teachingCase.transitions[0]}”随后进入例题：{selected.example}</p>}
+              {revealLevel >= 3 && <p><b>可直接接上：</b>“{teachingCase.transitions[0]}”随后进入任务：{teachingCase.pathway.exampleTask}</p>}
             </div>
             <div className="practice-controls">
               <button className="secondary" onClick={() => setRevealLevel((level) => Math.min(3, level + 1))} disabled={revealLevel >= 3}>我卡住了 · 给一点提示</button>
