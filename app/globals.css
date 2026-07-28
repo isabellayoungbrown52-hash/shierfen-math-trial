@@ -232,6 +232,7 @@ a { color: inherit; text-decoration: none; }
 .problem-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .problem-badges span { padding: 5px 9px; border: 1px solid #cad9d0; border-radius: 999px; background: #f3f8f4; color: var(--teal-dark); font-size: 10px; font-weight: 750; letter-spacing: .03em; }
 .problem-badges .book-badge { border-color: #d9c99d; background: #fbf6e7; color: #775f27; }
+.problem-badges .research-badge { border-color: #b9cde3; background: #eef5fb; color: #355b7a; }
 .reader-actions { display: flex; gap: 10px; flex-shrink: 0; }
 .favorite { padding: 10px 15px; border: 1px solid #ccd2cc; border-radius: 9px; background: white; cursor: pointer; }
 .favorite.active { color: #a85c2e; border-color: #ddbd9e; background: #fff7ed; }
@@ -281,10 +282,12 @@ a { color: inherit; text-decoration: none; }
 .flowchart-loop { margin: 18px auto 0; padding: 14px 18px; display: flex; gap: 14px; align-items: center; border: 1px dashed #aec1b5; border-radius: 10px; background: #f5f8f3; color: #53625d; font-size: 12px; }
 .flowchart-loop b { flex: 0 0 auto; color: var(--teal); }
 .book-adaptation { margin-top: 18px; padding: 22px 24px; border: 1px solid #ded3af; border-radius: 11px; background: linear-gradient(135deg, #fcf8eb, #f7f4e8); }
-.book-adaptation > span, .book-source > span { color: #856b2d; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
-.book-adaptation h3, .book-source h3 { margin: 7px 0; font-family: STSong, SimSun, serif; font-size: 20px; }
-.book-adaptation p, .book-source p { margin: 0 0 8px; color: #554f40; font-size: 13px; line-height: 1.75; }
-.book-adaptation small, .book-source small { color: #7e7355; }
+.book-adaptation > span, .book-source > span, .research-adaptation > span, .case-source > span { color: #856b2d; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.book-adaptation h3, .book-source h3, .research-adaptation h3, .case-source h3 { margin: 7px 0; font-family: STSong, SimSun, serif; font-size: 20px; }
+.book-adaptation p, .book-source p, .research-adaptation p, .case-source p { margin: 0 0 8px; color: #554f40; font-size: 13px; line-height: 1.75; }
+.book-adaptation small, .book-source small, .research-adaptation small { color: #7e7355; }
+.research-adaptation { margin-top: 16px; padding: 18px 20px; border: 1px solid #c7d7e6; border-radius: 11px; background: #f2f7fb; }
+.research-adaptation > span { color: #355b7a; }
 
 .timeline { max-width: 920px; margin: auto; }
 .timeline-total { margin-bottom: 20px; padding: 20px 24px; display: grid; grid-template-columns: 1fr auto; border-radius: 10px; background: var(--navy); color: white; }
@@ -316,10 +319,18 @@ a { color: inherit; text-decoration: none; }
 .audit-banner span { font-size: 12px; }
 .source-intro { margin: 24px 0; color: var(--muted); font-size: 14px; }
 .book-source { margin: 22px 0; padding: 22px 24px; border: 1px solid #ded3af; border-radius: 11px; background: #fbf8ed; }
+.case-source { margin: 18px 0; padding: 22px 24px; border: 1px solid #c7d7e6; border-radius: 11px; background: #f2f7fb; }
+.case-source > span { color: #355b7a; }
+.case-source > a { color: var(--teal-dark); font-size: 13px; font-weight: 750; }
+.original-note { display: grid; gap: 5px; margin: 18px 0; padding: 16px 18px; border-left: 3px solid #7f9488; background: #f4f7f5; }
+.original-note b { color: var(--teal-dark); }
+.original-note span { color: var(--muted); font-size: 13px; line-height: 1.65; }
 .source-list > a { padding: 18px 4px; display: grid; grid-template-columns: 28px 1fr; gap: 12px; border-top: 1px solid #dfe2dc; }
 .source-list > a > span { color: var(--teal); }
 .source-list > a div { display: grid; }
 .source-list > a small { margin-top: 3px; color: var(--muted); }
+.source-list > a em { margin-top: 6px; color: #557164; font-size: 11px; font-style: normal; font-weight: 750; }
+.source-list > a p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .source-list > a:hover strong { color: var(--teal); }
 
 .method { display: grid; grid-template-columns: .65fr 1.35fr; gap: clamp(40px, 7vw, 110px); background: #173f50; color: white; }

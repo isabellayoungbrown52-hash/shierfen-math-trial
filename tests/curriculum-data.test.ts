@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { sections, teachingCases, volumes } from "../data/curriculum";
-import { bookReferenceFor, problemOriginFor } from "../data/problem-driven";
+import {
+  RESEARCH_REFERENCES,
+  bookReferenceFor,
+  problemOriginFor,
+  researchCaseFor,
+  researchReferenceForId,
+} from "../data/problem-driven";
 
 test("curriculum covers five volumes, eighteen chapters, and seventy-three sections", () => {
   assert.equal(volumes.length, 5);
@@ -16,6 +23,22 @@ test("every section can be classified for problem-driven teaching", () => {
     assert.match(problemOriginFor(section), /本原性问题|派生性问题/);
   }
   assert.ok(sections.filter((section) => bookReferenceFor(section)).length >= 8);
+});
+
+test("research cases only point to audited high-quality references", () => {
+  assert.ok(RESEARCH_REFERENCES.length >= 5);
+  assert.ok(RESEARCH_REFERENCES.every((source) => /已核对/.test(source.evidence)));
+  assert.ok(RESEARCH_REFERENCES.every((source) => !/商业|培训站|教案站/.test(source.quality)));
+  for (const section of sections) {
+    const researchCase = researchCaseFor(section);
+    if (researchCase) assert.ok(researchReferenceForId(researchCase.sourceId), section.id);
+  }
+  assert.equal(sections.filter((section) => researchCaseFor(section)).length, 4);
+});
+
+test("legacy online lesson-case pool has been removed", () => {
+  const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(pageSource, /SOURCE_POOL|sourceIdsFor|statics\.scnu|sxjxtx\.swu|spacelib\.zjhu/);
 });
 
 test("every section has two complete reference cases", () => {

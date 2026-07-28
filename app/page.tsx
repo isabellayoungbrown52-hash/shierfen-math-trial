@@ -4,8 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { sections, type Section } from "../data/curriculum";
 import {
   METHOD_PRINCIPLES,
+  RESEARCH_REFERENCES,
   bookReferenceFor,
   problemOriginFor,
+  researchCaseFor,
+  researchReferenceForId,
 } from "../data/problem-driven";
 
 type CaseKind = "textbook" | "inquiry";
@@ -33,83 +36,6 @@ const VOLUMES = [
 
 function formatVolume(volume: string) {
   return volume.replace("选择性必修", "选择性必修 ").replace(/^必修/, "必修 ");
-}
-
-const SOURCE_POOL = [
-  {
-    id: "curriculum",
-    label: "普通高中数学课程标准（2017年版2020年修订）",
-    org: "教育部 / 人民教育出版社",
-    url: "https://www.pep.com.cn/xw/zt/rjwy/gzkb2020/202205/P020220517519489596282.pdf",
-    note: "用于校准课程目标、内容要求与核心素养表述",
-  },
-  {
-    id: "smartedu",
-    label: "国家中小学智慧教育平台课程教学资源",
-    org: "教育部",
-    url: "https://basic.smartedu.cn/",
-    note: "优质课、教学设计与配套资源的官方入口",
-  },
-  {
-    id: "pep",
-    label: "人教A版新教材培训与教学建议",
-    org: "人民教育出版社",
-    url: "https://www.pep.com.cn/xw/zt/px/2019/shuxue/",
-    note: "用于校准教材编写逻辑、章节定位与教学建议",
-  },
-  {
-    id: "premium",
-    label: "2024年基础教育精品课名单",
-    org: "教育部",
-    url: "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/A06/202506/t20250624_1195385.html",
-    note: "用于定位同课异构的优秀教师、学校与案例年份",
-  },
-  {
-    id: "collection",
-    label: "《集合的基本运算》单元教学设计",
-    org: "华南师范大学数学科学学院",
-    url: "https://statics.scnu.edu.cn/pics/maths/2021/0218/1613615188698362.pdf",
-    note: "用于集合单元的教材比较与问题链设计参考",
-  },
-  {
-    id: "function",
-    label: "《函数的基本性质》单元教学设计",
-    org: "华南师范大学数学科学学院",
-    url: "https://statics.scnu.edu.cn/pics/maths/2021/0218/1613615129109322.pdf",
-    note: "用于单调性、奇偶性与数形结合的设计参考",
-  },
-  {
-    id: "slope",
-    label: "HPM视角下的“直线的倾斜角与斜率”教学",
-    org: "华东师范大学",
-    url: "https://faculty.ecnu.edu.cn/picture/article/1284/1e/59/8dfd804644999567bbd1b41d2386/ad2a04b5-e542-4fc8-93e8-9fcc4e6e5e94.pdf",
-    note: "用于斜率概念的认知起点与自然生成路径参考",
-  },
-  {
-    id: "sequence",
-    label: "“等差数列”数学概念课教学设计",
-    org: "西南大学《数学教学通讯》",
-    url: "https://sxjxtx.swu.edu.cn/info/1013/1176.htm",
-    note: "用于等差数列概念形成与示范课路径参考",
-  },
-  {
-    id: "teacherbook",
-    label: "人教A版教师教学用书目录与教学案例索引",
-    org: "湖州师范学院图书馆书目系统",
-    url: "https://spacelib.zjhu.edu.cn/mspace/searchDetailLocal/m2a43958926a415772a131378e827f5af",
-    note: "用于选择性必修第一册案例定位与教材一致性核对",
-  },
-];
-
-function sourceIdsFor(section: Section) {
-  const text = `${section.chapter}${section.title}${section.focus}`;
-  const ids = ["curriculum", "smartedu", "pep", "premium"];
-  if (/集合|逻辑|量词/.test(text)) ids.push("collection");
-  if (/函数|指数|对数|幂函数|三角函数/.test(text)) ids.push("function");
-  if (/直线|斜率|圆锥曲线|椭圆|双曲线|抛物线/.test(text)) ids.push("slope", "teacherbook");
-  if (/数列|等差|等比|归纳法/.test(text)) ids.push("sequence");
-  if (/空间向量|立体几何/.test(text)) ids.push("teacherbook");
-  return Array.from(new Set(ids)).map((id) => SOURCE_POOL.find((source) => source.id === id)!);
 }
 
 function lessonDesignFor(section: Section) {
@@ -182,7 +108,9 @@ function createCase(section: Section, kind: CaseKind) {
   const topic = `${section.chapter}${section.title}${section.focus}`;
   const design = lessonDesignFor(section);
   const bookReference = bookReferenceFor(section);
+  const researchCase = researchCaseFor(section);
   const problemOrigin = problemOriginFor(section);
+  const isResearchAdaptation = !isInquiry && Boolean(researchCase);
   const literacy = /概率|统计|随机|回归|抽样|数据/.test(topic)
     ? "数据分析、数学建模与理性判断"
     : /空间|立体|向量|直线|圆|椭圆|双曲线|抛物线/.test(topic)
@@ -293,9 +221,13 @@ function createCase(section: Section, kind: CaseKind) {
   return {
     id: `${section.id}-${kind}`,
     kind,
-    title,
-    subtitle: isInquiry ? "任务驱动、追问辨析，突出学生生成" : "紧贴教材逻辑，结构完整、表达稳妥",
-    tag: isInquiry ? "探究型" : "标准型",
+    title: isResearchAdaptation ? "论文课例改编型" : title,
+    subtitle: isInquiry
+      ? "基于专著方法原创，突出学生生成"
+      : isResearchAdaptation
+        ? "只改编已核对全文中的对应课例"
+        : "基于专著方法原创，紧贴教材逻辑",
+    tag: isInquiry ? "原创型" : isResearchAdaptation ? "论文型" : "专著型",
     opening,
     questions,
     transitions,
@@ -304,6 +236,7 @@ function createCase(section: Section, kind: CaseKind) {
     difficulty,
     literacy,
     bookReference,
+    researchCase,
     problemOrigin,
     design,
     scriptBlocks,
@@ -363,6 +296,7 @@ export default function Home() {
   const selected = sections.find((section) => section.id === selectedId) ?? filtered[0] ?? sections[0];
   const teachingCase = selected ? createCase(selected, caseKind) : null;
   const chapterCount = new Set(sections.map((section) => `${section.volume}-${section.chapter}`)).size;
+  const researchCaseCount = sections.filter((section) => researchCaseFor(section)).length;
 
   function toggleFavorite(id: string) {
     const next = favorites.includes(id) ? favorites.filter((item) => item !== id) : [...favorites, id];
@@ -425,6 +359,7 @@ export default function Home() {
             <span><strong>{sections.length}</strong>节</span>
             <span><strong>{sections.length * 2}</strong>份问题驱动教案</span>
             <span><strong>{sections.length}</strong>张教学流程图</span>
+            <span><strong>{researchCaseCount}</strong>节论文课例改编</span>
           </div>
         </div>
         <div className="hero-card" aria-label="示例试讲节奏">
@@ -526,6 +461,7 @@ export default function Home() {
               <span>{teachingCase.problemOrigin}</span>
               <span>四环节问题驱动</span>
               {teachingCase.bookReference && <span className="book-badge">书中案例转化</span>}
+              {teachingCase.researchCase && <span className="research-badge">论文课例改编</span>}
             </div>
           </div>
           <div className="reader-actions">
@@ -617,6 +553,17 @@ export default function Home() {
                     <small>对应《问题驱动的中学数学课堂教学》{teachingCase.bookReference.chapter}</small>
                   </aside>
                 )}
+                {teachingCase.researchCase && (() => {
+                  const source = researchReferenceForId(teachingCase.researchCase.sourceId);
+                  return source ? (
+                    <aside className="research-adaptation">
+                      <span>论文课例改编 · {source.evidence}</span>
+                      <h3>{teachingCase.researchCase.caseTitle}</h3>
+                      <p>{teachingCase.researchCase.adaptation}</p>
+                      <small>{source.authors}：《{source.title}》，{source.venue}</small>
+                    </aside>
+                  ) : null;
+                })()}
               </div>
             )}
 
@@ -662,9 +609,33 @@ export default function Home() {
                     ? <small>本节直接转化：{teachingCase.bookReference.chapter}《{teachingCase.bookReference.caseTitle}》</small>
                     : <small>本节依据全书方法自行设计，未标作书中原有案例。</small>}
                 </article>
-                <p className="source-intro">教材与课程标准用于校准知识边界；外部资源只作目录与学科准确性复核，不再作为讲稿主线。</p>
-                {sourceIdsFor(selected).map((source) => (
-                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><strong>{source.label}</strong><small>{source.org} · {source.note}</small></div></a>
+                {teachingCase.researchCase ? (() => {
+                  const source = researchReferenceForId(teachingCase.researchCase.sourceId);
+                  return source ? (
+                    <article className="case-source">
+                      <span>本节对应论文课例 · {source.evidence}</span>
+                      <h3>{teachingCase.researchCase.caseTitle}</h3>
+                      <p>{teachingCase.researchCase.adaptation}</p>
+                      <a href={source.url} target="_blank" rel="noreferrer">{source.authors}：《{source.title}》 ↗</a>
+                    </article>
+                  ) : null;
+                })() : (
+                  <div className="original-note">
+                    <b>本节为方法论原创设计</b>
+                    <span>未发现并核对到与本节完全对应的高质量论文全文，因此不冒充“论文课例”。</span>
+                  </div>
+                )}
+                <p className="source-intro">研究文献经过来源分级；普通教案站、商业培训站和来源不清的期刊已从案例库移除。</p>
+                {RESEARCH_REFERENCES.map((source) => (
+                  <a key={source.id} href={source.url} target="_blank" rel="noreferrer">
+                    <span>↗</span>
+                    <div>
+                      <strong>{source.title}</strong>
+                      <small>{source.authors} · {source.venue}</small>
+                      <em>{source.quality} · {source.evidence}</em>
+                      <p>{source.use}</p>
+                    </div>
+                  </a>
                 ))}
               </div>
             )}
