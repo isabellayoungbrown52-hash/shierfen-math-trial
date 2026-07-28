@@ -15,11 +15,11 @@ type CaseKind = "textbook" | "inquiry";
 type ReaderMode = "rescue" | "flow" | "timeline" | "script" | "sources";
 
 const TEXTBOOKS = [
-  { id: "b1", title: "必修第一册", pages: 271, accent: "#315f68", contentId: "6e764703-6e5e-4ea3-9462-34652c2678ef" },
-  { id: "b2", title: "必修第二册", pages: 283, accent: "#8a593f", contentId: "d296fc79-8d47-4b18-862c-6df49adc2ce0" },
-  { id: "x1", title: "选择性必修第一册", pages: 155, accent: "#536f43", contentId: "d0fd2c1f-6b4f-43f0-8229-de0a53b197df" },
-  { id: "x2", title: "选择性必修第二册", pages: 115, accent: "#72618a", contentId: "99c1fb5b-d1e0-4238-90b9-a573ab84bf08" },
-  { id: "x3", title: "选择性必修第三册", pages: 155, accent: "#98694f", contentId: "ffaba6c3-497d-47b0-b91a-784f43625507" },
+  { id: "b1", title: "必修第一册", pages: 271, contentId: "6e764703-6e5e-4ea3-9462-34652c2678ef" },
+  { id: "b2", title: "必修第二册", pages: 283, contentId: "d296fc79-8d47-4b18-862c-6df49adc2ce0" },
+  { id: "x1", title: "选择性必修第一册", pages: 155, contentId: "d0fd2c1f-6b4f-43f0-8229-de0a53b197df" },
+  { id: "x2", title: "选择性必修第二册", pages: 115, contentId: "99c1fb5b-d1e0-4238-90b9-a573ab84bf08" },
+  { id: "x3", title: "选择性必修第三册", pages: 155, contentId: "ffaba6c3-497d-47b0-b91a-784f43625507" },
 ];
 
 function textbookUrl(contentId: string) {
@@ -295,7 +295,6 @@ export default function Home() {
 
   const selected = sections.find((section) => section.id === selectedId) ?? filtered[0] ?? sections[0];
   const teachingCase = selected ? createCase(selected, caseKind) : null;
-  const chapterCount = new Set(sections.map((section) => `${section.volume}-${section.chapter}`)).size;
   const researchCaseCount = sections.filter((section) => researchCaseFor(section)).length;
 
   function toggleFavorite(id: string) {
@@ -330,10 +329,10 @@ export default function Home() {
           <span><strong>十二分</strong><small>高中数学试讲库</small></span>
         </a>
         <nav aria-label="主导航">
-          <a href="#textbooks">教材速查</a>
           <a href="#library">试讲目录</a>
           <a href="#case-reader">试讲稿</a>
           <a href="#method">方法</a>
+          <a href="#textbooks">教材辅助</a>
         </nav>
         <button className="header-practice" onClick={startPractice}>开始练习</button>
       </header>
@@ -342,7 +341,7 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow">人教 A 版 · 高中数学 · 教师编面试</p>
           <h1>高中数学<br /><em>试讲资料库</em></h1>
-          <p className="hero-lead">五册教材、完整目录与逐节问题驱动教案。每节先锁定真正驱动知识产生的问题，再给出真实情境、递进问题链、教学流程图、完整试讲稿与板书。</p>
+          <p className="hero-lead">逐节问题驱动教案。每节先锁定真正驱动知识产生的问题，再给出真实情境、递进问题链、教学流程图、完整试讲稿与板书。</p>
           <label className="hero-search">
             <span aria-hidden="true">⌕</span>
             <input
@@ -354,9 +353,7 @@ export default function Home() {
             <a href="#library">搜索</a>
           </label>
           <div className="hero-stats" aria-label="资料库统计">
-            <span><strong>5</strong>册教材</span>
-            <span><strong>{chapterCount}</strong>章</span>
-            <span><strong>{sections.length}</strong>节</span>
+            <span><strong>{sections.length}</strong>节问题驱动课</span>
             <span><strong>{sections.length * 2}</strong>份问题驱动教案</span>
             <span><strong>{sections.length}</strong>张教学流程图</span>
             <span><strong>{researchCaseCount}</strong>节论文课例改编</span>
@@ -375,31 +372,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="textbook-lookup" id="textbooks">
-        <div className="section-heading">
-          <div><p className="eyebrow">教材速查</p><h2>五册教材，随时逐页翻阅</h2></div>
-          <p>教材由国家中小学智慧教育平台提供，点击后进入对应册次的正版在线阅读页。</p>
-        </div>
-        <div className="textbook-grid">
-          {TEXTBOOKS.map((book, index) => (
-            <article className="textbook-card" key={book.id} style={{ "--book-accent": book.accent } as React.CSSProperties}>
-              <div className="book-spine"><span>人教 A 版</span><b>{String(index + 1).padStart(2, "0")}</b></div>
-              <div className="book-copy">
-                <small>普通高中教科书 · 数学</small>
-                <h3>{book.title}</h3>
-                <p>国家平台正版教材 · 支持逐页阅读</p>
-                <div><span>{book.pages} 页</span><a href={textbookUrl(book.contentId)} target="_blank" rel="noreferrer">打开教材 ↗</a></div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="textbook-note">教材阅读页由国家平台提供。若微信内置浏览器显示不完整，可选择“在浏览器中打开”。</p>
-      </section>
-
       <section className="library" id="library">
         <div className="section-heading">
-          <div><p className="eyebrow">完整教材目录</p><h2>从正在练的那一节进入</h2></div>
-          <p>教材目录以工作区内五册人教 A 版教材为准；“节”按教材总目录中的编号项统计。</p>
+          <div><p className="eyebrow">问题驱动课题库</p><h2>从要解决的问题进入</h2></div>
+          <p>教材目录仅承担定位功能；每节的核心是驱动问题、学生分析、严谨求证与迁移运用。</p>
         </div>
 
         <div className="volume-tabs" role="tablist" aria-label="教材册次">
@@ -473,11 +449,30 @@ export default function Home() {
         <div className="case-switch" aria-label="选择参考讲稿">
           {(["textbook", "inquiry"] as CaseKind[]).map((kind) => {
             const item = createCase(selected, kind);
-            return <button key={kind} className={caseKind === kind ? "active" : ""} onClick={() => setCaseKind(kind)}><span>{item.tag}</span><strong>{item.title}</strong><small>{item.subtitle}</small></button>;
+            const isActive = caseKind === kind;
+            return (
+              <button type="button" key={kind} className={isActive ? "active" : ""} onClick={() => setCaseKind(kind)} aria-pressed={isActive}>
+                <span>{item.tag}</span>
+                <strong>{item.title}</strong>
+                <small>{item.subtitle}</small>
+                <em>{isActive ? "✓ 当前选择" : "点击切换"}</em>
+              </button>
+            );
           })}
         </div>
 
         <div className="reader-shell">
+          <div className="case-selection-status" role="status" aria-live="polite">
+            <span>当前讲稿</span>
+            <strong>{teachingCase.title}</strong>
+            <p>
+              {caseKind === "textbook"
+                ? teachingCase.researchCase
+                  ? "采用已核对论文课例的对应路径，突出研究依据与教材落点。"
+                  : "沿教材知识发生顺序推进，适合结构稳妥、表达完整的试讲。"
+                : "从学生观察、猜想和追问出发，突出课堂生成与探究过程。"}
+            </p>
+          </div>
           <div className="reader-tabs" role="tablist">
             {([
               ["script", "完整讲稿"],
@@ -488,7 +483,7 @@ export default function Home() {
             ] as [ReaderMode, string][]).map(([mode, label]) => <button key={mode} className={readerMode === mode ? "active" : ""} onClick={() => setReaderMode(mode)} role="tab" aria-selected={readerMode === mode}>{label}</button>)}
           </div>
 
-          <div className="reader-content">
+          <div className="reader-content case-content-refresh" key={`${selected.id}-${caseKind}-${readerMode}`}>
             {readerMode === "rescue" && (
               <div className="rescue-grid">
                 <article className="rescue-opening"><span>驱动课堂的真问题</span><h3>{selected.coreQuestion}</h3><p>{selected.hook}</p></article>
@@ -656,6 +651,22 @@ export default function Home() {
             <a href="https://www.heyuan.gov.cn/bmjy/hysrlzyhshbzj/gggs/content/post_703830.html" target="_blank" rel="noreferrer">河源市：试讲不超过 12 分钟 ↗</a>
             <a href="https://jnjy.jining.gov.cn/art/2026/5/7/art_14566_2711005.html" target="_blank" rel="noreferrer">济宁市：采用说课形式不得分 ↗</a>
           </div>
+        </div>
+      </section>
+
+      <section className="textbook-lookup" id="textbooks">
+        <div className="textbook-compact-copy">
+          <p className="eyebrow">教材辅助入口</p>
+          <h2>只用于核对知识边界</h2>
+          <p>课堂设计以问题驱动为主；需要核对原教材时，再进入国家中小学智慧教育平台。</p>
+        </div>
+        <div className="textbook-compact-links">
+          {TEXTBOOKS.map((book) => (
+            <a key={book.id} href={textbookUrl(book.contentId)} target="_blank" rel="noreferrer">
+              <strong>{book.title}</strong>
+              <span>{book.pages}页 · 打开 ↗</span>
+            </a>
+          ))}
         </div>
       </section>
 
