@@ -23,6 +23,8 @@ test("server-renders the 十二分 product page", async () => {
   assert.match(html, /高中数学试讲库/);
   assert.match(html, /教材速查/);
   assert.match(html, /完整讲稿/);
+  assert.match(html, /教学流程图/);
+  assert.match(html, /问题驱动/);
   assert.match(html, /73/);
   assert.match(html, /146/);
 });

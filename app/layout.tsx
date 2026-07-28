@@ -12,11 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: "十二分｜高中数学教师编试讲库",
-    description: "按人教A版五册教材整理的高中数学教师编试讲参考库，提供完整讲稿、教学目标、课堂互动、板书、例题与练习计时。",
-    keywords: ["高中数学", "教师编", "试讲", "人教A版", "教师招聘", "试讲稿"],
+    description: "按人教A版五册教材整理的高中数学问题驱动试讲库，逐节提供真问题、问题链、教学流程图、完整讲稿、板书与变式。",
+    keywords: ["高中数学", "问题驱动", "教师编", "试讲", "人教A版", "教学流程图", "试讲稿"],
     openGraph: {
       title: "十二分｜高中数学教师编试讲库",
-      description: "五册教材逐节检索，完整讲稿覆盖目标、互动、板书、例题与课堂收束。",
+      description: "五册教材逐节检索，每节配真问题、递进问题链、教学流程图与完整试讲稿。",
       type: "website",
       locale: "zh_CN",
       images: [{ url: socialImage, width: 1536, height: 1024, alt: "十二分高中数学教师编试讲库" }],
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: "十二分｜高中数学教师编试讲库",
-      description: "五册教材逐节速查，完整讲稿随时参考。",
+      description: "五册教材逐节速查，问题驱动教案与教学流程图随时参考。",
       images: [socialImage],
     },
   };

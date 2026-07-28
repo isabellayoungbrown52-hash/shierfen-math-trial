@@ -2,12 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { sections, teachingCases, volumes } from "../data/curriculum";
+import { bookReferenceFor, problemOriginFor } from "../data/problem-driven";
 
 test("curriculum covers five volumes, eighteen chapters, and seventy-three sections", () => {
   assert.equal(volumes.length, 5);
   assert.equal(volumes.reduce((sum, volume) => sum + volume.chapters.length, 0), 18);
   assert.equal(sections.length, 73);
   assert.equal(new Set(sections.map((section) => section.id)).size, 73);
+});
+
+test("every section can be classified for problem-driven teaching", () => {
+  for (const section of sections) {
+    assert.match(problemOriginFor(section), /本原性问题|派生性问题/);
+  }
+  assert.ok(sections.filter((section) => bookReferenceFor(section)).length >= 8);
 });
 
 test("every section has two complete reference cases", () => {

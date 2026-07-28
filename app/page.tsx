@@ -2,9 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { sections, type Section } from "../data/curriculum";
+import {
+  METHOD_PRINCIPLES,
+  bookReferenceFor,
+  problemOriginFor,
+} from "../data/problem-driven";
 
 type CaseKind = "textbook" | "inquiry";
-type ReaderMode = "rescue" | "timeline" | "script" | "sources";
+type ReaderMode = "rescue" | "flow" | "timeline" | "script" | "sources";
 
 const TEXTBOOKS = [
   { id: "b1", title: "必修第一册", pages: 271, accent: "#315f68", contentId: "6e764703-6e5e-4ea3-9462-34652c2678ef" },
@@ -176,6 +181,8 @@ function createCase(section: Section, kind: CaseKind) {
   const title = isInquiry ? "问题探究型" : "教材逻辑型";
   const topic = `${section.chapter}${section.title}${section.focus}`;
   const design = lessonDesignFor(section);
+  const bookReference = bookReferenceFor(section);
+  const problemOrigin = problemOriginFor(section);
   const literacy = /概率|统计|随机|回归|抽样|数据/.test(topic)
     ? "数据分析、数学建模与理性判断"
     : /空间|立体|向量|直线|圆|椭圆|双曲线|抛物线/.test(topic)
@@ -194,9 +201,9 @@ function createCase(section: Section, kind: CaseKind) {
   const questions = isInquiry
     ? [
         section.coreQuestion,
-        `你得到的是一个猜想，还是已经有了对所有情况都成立的理由？`,
-        `怎样借助${representation}把理由说完整？`,
-        `如果改变其中一个关键条件，原结论还成立吗？`,
+        `从刚才的观察中，哪些量、图形或关系保持不变，哪些正在变化？这能支持怎样的猜想？`,
+        `这个猜想只对眼前的例子成立，还是对本节研究对象普遍成立？怎样借助${representation}小心求证？`,
+        `若改变例题中的一个关键条件，原结论或原方法的适用范围会怎样变化？`,
       ]
     : [
         `这个情境中需要研究的数学对象是什么？`,
@@ -296,6 +303,9 @@ function createCase(section: Section, kind: CaseKind) {
     keyPoint,
     difficulty,
     literacy,
+    bookReference,
+    problemOrigin,
+    design,
     scriptBlocks,
     closing: `今天我们围绕“${section.focus}”完成了从情境到表示、从猜想到论证、再到应用的过程。`,
     timeline: [
@@ -389,6 +399,7 @@ export default function Home() {
           <a href="#textbooks">教材速查</a>
           <a href="#library">试讲目录</a>
           <a href="#case-reader">试讲稿</a>
+          <a href="#method">方法</a>
         </nav>
         <button className="header-practice" onClick={startPractice}>开始练习</button>
       </header>
@@ -397,7 +408,7 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow">人教 A 版 · 高中数学 · 教师编面试</p>
           <h1>高中数学<br /><em>试讲资料库</em></h1>
-          <p className="hero-lead">五册教材、完整目录与逐节参考讲稿。每份内容覆盖教学目标、重难点、问题链、课堂互动、板书、例题、变式和课堂收束。</p>
+          <p className="hero-lead">五册教材、完整目录与逐节问题驱动教案。每节先锁定真正驱动知识产生的问题，再给出真实情境、递进问题链、教学流程图、完整试讲稿与板书。</p>
           <label className="hero-search">
             <span aria-hidden="true">⌕</span>
             <input
@@ -412,16 +423,17 @@ export default function Home() {
             <span><strong>5</strong>册教材</span>
             <span><strong>{chapterCount}</strong>章</span>
             <span><strong>{sections.length}</strong>节</span>
-            <span><strong>{sections.length * 2}</strong>份完整讲稿</span>
+            <span><strong>{sections.length * 2}</strong>份问题驱动教案</span>
+            <span><strong>{sections.length}</strong>张教学流程图</span>
           </div>
         </div>
         <div className="hero-card" aria-label="示例试讲节奏">
           <div className="hero-card-top"><span>今日建议</span><strong>稳住</strong></div>
-          <p>一节好试讲，先有清晰主线，再有真实课堂</p>
+          <p>一节好试讲，不是问题越多越好，而是有一个真问题贯穿始终</p>
           <ol>
-            <li><span>01</span><div><b>不要急着下定义</b><small>先让问题自然出现</small></div><time>1′</time></li>
-            <li><span>02</span><div><b>只攻一个核心难点</b><small>用问题串推进生成</small></div><time>7′</time></li>
-            <li><span>03</span><div><b>例题、小结、板书闭环</b><small>让评委看见完整课堂</small></div><time>4′</time></li>
+            <li><span>01</span><div><b>提出真问题</b><small>说明为什么需要新知识</small></div><time>1′</time></li>
+            <li><span>02</span><div><b>分析并再创造</b><small>大胆猜测，小心求证</small></div><time>7′</time></li>
+            <li><span>03</span><div><b>固化与运用</b><small>用变式检验适用边界</small></div><time>4′</time></li>
           </ol>
           <button onClick={() => { const candidate = sections[Math.floor(Math.random() * sections.length)]; setSelectedId(candidate.id); setTimeout(startPractice, 0); }}>随机抽一节练习</button>
           <p className="hero-encouragement">不用一次讲得完美。今天比昨天多讲清一个问题，就是扎实的进步。</p>
@@ -491,7 +503,7 @@ export default function Home() {
                   <h3>{section.title}</h3>
                   <p>{section.focus}</p>
                   <div className="card-footer">
-                    <span><i></i>2 份讲稿</span>
+                    <span><i></i>问题链 + 流程图</span>
                     {practiced.includes(section.id) && <span className="done">已练</span>}
                     <button onClick={() => { setSelectedId(section.id); setReaderMode("script"); document.getElementById("case-reader")?.scrollIntoView({ behavior: "smooth" }); }}>查看讲稿 →</button>
                   </div>
@@ -510,6 +522,11 @@ export default function Home() {
             <p className="eyebrow">{selected.code} · {selected.chapter}</p>
             <h2>{selected.title}</h2>
             <p>{selected.focus}</p>
+            <div className="problem-badges">
+              <span>{teachingCase.problemOrigin}</span>
+              <span>四环节问题驱动</span>
+              {teachingCase.bookReference && <span className="book-badge">书中案例转化</span>}
+            </div>
           </div>
           <div className="reader-actions">
             <button className={favorites.includes(selected.id) ? "favorite active" : "favorite"} onClick={() => toggleFavorite(selected.id)} aria-pressed={favorites.includes(selected.id)}>{favorites.includes(selected.id) ? "★ 已收藏" : "☆ 收藏本节"}</button>
@@ -529,6 +546,7 @@ export default function Home() {
             {([
               ["script", "完整讲稿"],
               ["rescue", "课堂提要"],
+              ["flow", "教学流程图"],
               ["timeline", "试讲流程"],
               ["sources", "来源与审核"],
             ] as [ReaderMode, string][]).map(([mode, label]) => <button key={mode} className={readerMode === mode ? "active" : ""} onClick={() => setReaderMode(mode)} role="tab" aria-selected={readerMode === mode}>{label}</button>)}
@@ -537,11 +555,68 @@ export default function Home() {
           <div className="reader-content">
             {readerMode === "rescue" && (
               <div className="rescue-grid">
-                <article className="rescue-opening"><span>开场 40 秒</span><h3>从这里开口</h3><p>“同学们，请先看这个情境：{teachingCase.opening} 今天我们就从这个问题出发，学习《{selected.title}》。”</p></article>
-                <article><span>三个关键问题</span><ol>{teachingCase.questions.map((question, index) => <li key={question}><b>Q{index + 1}</b>{question}</li>)}</ol></article>
+                <article className="rescue-opening"><span>驱动课堂的真问题</span><h3>{selected.coreQuestion}</h3><p>{selected.hook}</p></article>
+                <article><span>递进问题链</span><ol>{teachingCase.questions.map((question, index) => <li key={question}><b>Q{index + 1}</b>{question}</li>)}</ol></article>
                 <article><span>过渡语</span>{teachingCase.transitions.map((transition) => <blockquote key={transition}>“{transition}”</blockquote>)}</article>
                 <article className="board-card"><span>板书骨架</span><div className="board"><b>{selected.code} {selected.title}</b><p>一、情境与问题</p><p>二、{selected.board}</p><p>三、例题与反思</p></div></article>
                 <article className="pitfall"><span>最容易失分</span><h3>{selected.pitfall}</h3><p>先说清对象与条件，再写符号和结论；无生试讲也要留出学生思考、回答和追问的空间。</p></article>
+              </div>
+            )}
+
+            {readerMode === "flow" && (
+              <div className="flowchart">
+                <div className="flowchart-head">
+                  <div>
+                    <span>贯穿全课的驱动问题</span>
+                    <h3>{selected.coreQuestion}</h3>
+                  </div>
+                  <strong>{teachingCase.problemOrigin}</strong>
+                </div>
+                <div className="flowchart-track" aria-label={`${selected.title}教学流程图`}>
+                  <article>
+                    <span>01</span>
+                    <small>问题情境</small>
+                    <h3>让新知识有产生的必要</h3>
+                    <p>{selected.hook}</p>
+                    <em>价值检验：生活、科学或数学意义至少具备一项</em>
+                  </article>
+                  <i aria-hidden="true">→</i>
+                  <article>
+                    <span>02</span>
+                    <small>问题分析</small>
+                    <h3>观察比较，形成猜想</h3>
+                    <p>{teachingCase.design.activity}。</p>
+                    <em>学生生成：说发现、提猜想、辨条件</em>
+                  </article>
+                  <i aria-hidden="true">→</i>
+                  <article>
+                    <span>03</span>
+                    <small>问题解决</small>
+                    <h3>选择表示，小心求证</h3>
+                    <p>{teachingCase.design.evidence}。</p>
+                    <em>教师作用：追问依据，补足条件，规范表达</em>
+                  </article>
+                  <i aria-hidden="true">→</i>
+                  <article>
+                    <span>04</span>
+                    <small>固化与运用</small>
+                    <h3>例题示范，变式验界</h3>
+                    <p>{selected.example}</p>
+                    <em>{teachingCase.design.variation}。</em>
+                  </article>
+                </div>
+                <div className="flowchart-loop">
+                  <b>课堂闭环</b>
+                  <span>变式或反例暴露新问题后，回到“分析—求证”，让流程保持弹性，而不是机械走完四步。</span>
+                </div>
+                {teachingCase.bookReference && (
+                  <aside className="book-adaptation">
+                    <span>书中案例转化</span>
+                    <h3>{teachingCase.bookReference.caseTitle}</h3>
+                    <p>{teachingCase.bookReference.adaptation}</p>
+                    <small>对应《问题驱动的中学数学课堂教学》{teachingCase.bookReference.chapter}</small>
+                  </aside>
+                )}
               </div>
             )}
 
@@ -556,7 +631,7 @@ export default function Home() {
 
             {readerMode === "script" && (
               <article className="script-copy">
-                <div className="script-note"><b>练习提醒</b> 不必逐字背诵。先抓住“问题—活动—追问—评价—结论”五个节点，再把这份稿子转化成自己的课堂语言。</div>
+                <div className="script-note"><b>本节主线</b> {teachingCase.problemOrigin}：“{selected.coreQuestion}”<br />问题链服务于这个主问题，不把课堂讲成零散问答。</div>
                 <section className="interview-brief">
                   <div><span>教学目标</span><ul>{teachingCase.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></div>
                   <div><span>教学重点</span><p>{teachingCase.keyPoint}</p></div>
@@ -578,8 +653,16 @@ export default function Home() {
 
             {readerMode === "sources" && (
               <div className="source-list">
-                <div className="audit-banner"><b>内容状态：结构复核</b><span>教材目录已核对 · 教学环节完整 · 来源可追溯</span></div>
-                <p className="source-intro">本稿根据本地教材、课程标准与公开教学案例综合重构，只保留可迁移的教学思路，不收录或冒充他人完整逐字稿。</p>
+                <div className="audit-banner"><b>内容状态：问题驱动重构</b><span>真问题已定位 · 四环节已闭合 · 变式边界已设置</span></div>
+                <article className="book-source">
+                  <span>核心方法来源</span>
+                  <h3>《问题驱动的中学数学课堂教学》</h3>
+                  <p>曹广福、张蜀青著。站内提炼并贯彻“驱动问题不等于问题链”“真情境”“问题分析重于答案呈现”“大胆猜测、小心求证”“固化与运用”五项原则。</p>
+                  {teachingCase.bookReference
+                    ? <small>本节直接转化：{teachingCase.bookReference.chapter}《{teachingCase.bookReference.caseTitle}》</small>
+                    : <small>本节依据全书方法自行设计，未标作书中原有案例。</small>}
+                </article>
+                <p className="source-intro">教材与课程标准用于校准知识边界；外部资源只作目录与学科准确性复核，不再作为讲稿主线。</p>
                 {sourceIdsFor(selected).map((source) => (
                   <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><strong>{source.label}</strong><small>{source.org} · {source.note}</small></div></a>
                 ))}
@@ -589,16 +672,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="method" id="sources">
-        <div><p className="eyebrow">内容方法</p><h2>不是“背稿库”，而是可追溯的讲课支架</h2></div>
+      <section className="method" id="method">
+        <div><p className="eyebrow">问题驱动方法</p><h2>不是多问几个问题，而是让知识在解决真问题中产生</h2></div>
         <div className="method-grid">
-          <article><span>01</span><h3>目录以教材为准</h3><p>五册、十八章、七十三个编号节，逐册核对；不把旧版目录混入新版人教 A 版。</p></article>
-          <article><span>02</span><h3>试讲与说课分开</h3><p>真正进入课堂语言，包含提问、等待、预设回应、教师评价、板书动作和课堂收束。</p></article>
-          <article><span>03</span><h3>多源综合而非搬运</h3><p>公开课与教学设计用于提炼问题链和教学路径，站内内容按教师招聘面试场景重新组织。</p></article>
-          <article><span>04</span><h3>先正确，再好听</h3><p>数学准确、教材对齐、时长可执行、来源可查，是进入资料库的四道门槛。</p></article>
+          {METHOD_PRINCIPLES.slice(0, 4).map((principle, index) => (
+            <article key={principle.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{principle.title}</h3><p>{principle.detail}</p></article>
+          ))}
+          <article><span>05</span><h3>{METHOD_PRINCIPLES[4].title}</h3><p>{METHOD_PRINCIPLES[4].detail}</p></article>
           <div className="rule-evidence">
-            <b>考场呈现要抓住什么？</b>
-            <p>各地考核形式与时长并不完全一致，但完整的教学结构、准确的数学表达、可见的学生参与和自然的课堂评价具有普遍参考价值。</p>
+            <b>每节课的统一审核线</b>
+            <p>驱动问题是否解释知识为何需要；情境是否真实有效；是否给学生留下分析与猜想；求证是否严谨；例题与变式是否检验了适用边界。</p>
             <a href="https://www.heyuan.gov.cn/bmjy/hysrlzyhshbzj/gggs/content/post_703830.html" target="_blank" rel="noreferrer">河源市：试讲不超过 12 分钟 ↗</a>
             <a href="https://jnjy.jining.gov.cn/art/2026/5/7/art_14566_2711005.html" target="_blank" rel="noreferrer">济宁市：采用说课形式不得分 ↗</a>
           </div>
